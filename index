@@ -1,0 +1,904 @@
+``html
+<!DOCTYPE html>
+<html lang="es" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#6b0f26" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HA_VINO" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-512.png" />
+  <title>HA_VINO — WSET Moderator</title>
+  <style>
+    :root {
+      --wine-dark: #6b0f26;
+      --wine-mid: #8b1533;
+      --wine-light: #a82443;
+      --ink: #4a0d1c;
+      --muted: #7a4955;
+      --bg: #fcf8f9;
+      --card: #ffffff;
+      --border: #ebdadd;
+      --success: #2a7f62;
+      --gradient: linear-gradient(135deg, #590a1d 0%, #8f1836 100%);
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(107, 15, 38, 0.10);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding-bottom: 88px;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .brand-text h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.14em; font-weight: 600; color: var(--wine-dark); line-height: 1.1; }
+    .brand-text span { font-size: 0.62rem; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; display: block; }
+    .lang-bar { display: flex; gap: 4px; background: var(--bg); padding: 4px; border-radius: 10px; border: 1px solid var(--border); }
+    .lang-btn { border: none; background: transparent; padding: 5px 8px; border-radius: 7px; font-size: 0.75rem; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .lang-btn.active { background: var(--gradient); color: #fff; }
+    main { max-width: 760px; margin: 0 auto; padding: 16px; }
+    .hero-wrap { position: relative; border-radius: var(--radius); overflow: hidden; margin-bottom: 14px; box-shadow: var(--shadow); border: 1px solid var(--border); background: #2b0610; }
+    .hero-banner { width: 100%; height: 210px; object-fit: cover; object-position: center 22%; display: block; }
+    .hero-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(74, 13, 28, 0.85) 0%, rgba(74, 13, 28, 0.15) 55%, transparent 100%); display: flex; flex-direction: column; justify-content: flex-end; padding: 14px 16px; color: #fff; pointer-events: none; }
+    .hero-overlay strong { font-size: 1.05rem; letter-spacing: 0.12em; }
+    .hero-overlay span { font-size: 0.78rem; opacity: 0.92; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow); color: var(--ink); }
+    h2, h3, h4 { margin-top: 0; color: var(--wine-dark); font-weight: 700; }
+    .sec-title { display: flex; align-items: center; gap: 8px; font-size: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 14px; color: var(--wine-dark); }
+    .install-banner { background: #f9edf0; border: 1px solid #e5c6ce; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.85rem; color: var(--wine-dark); }
+    .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    @media (max-width: 520px) { .mode-grid { grid-template-columns: 1fr; } .hero-banner { height: 185px; } }
+    .mode-card { border: 2px solid var(--border); border-radius: var(--radius); padding: 18px 14px; text-align: center; cursor: pointer; transition: 0.2s; background: #fff; }
+    .mode-card:hover { border-color: var(--wine-mid); transform: translateY(-2px); }
+    .mode-card.host-highlight { border-color: var(--wine-mid); background: #fdf7f9; grid-column: 1 / -1; }
+    .mode-icon { font-size: 2rem; margin-bottom: 6px; display: block; }
+    .mode-card strong { display: block; font-size: 1.02rem; color: var(--wine-dark); margin-bottom: 4px; }
+    .mode-card p { margin: 0; font-size: 0.83rem; color: var(--muted); }
+    .stepper { display: flex; gap: 6px; margin-bottom: 14px; }
+    .step-pill { flex: 1; text-align: center; font-size: 0.75rem; padding: 8px 6px; border-radius: 999px; background: var(--border); color: var(--muted); font-weight: 600; }
+    .step-pill.active { background: var(--gradient); color: #fff; }
+    .step-pill.done { background: #e6f4ef; color: var(--success); }
+    .field { margin-bottom: 14px; }
+    label.field-label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 6px; color: var(--wine-dark); text-transform: uppercase; letter-spacing: 0.03em; }
+    input[type="text"], input[type="number"], select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #dcc5cb; border-radius: 10px; font-size: 0.95rem; font-family: inherit; background: #fff; color: var(--ink); }
+    input::placeholder, textarea::placeholder { color: #a57a85; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--wine-mid); box-shadow: 0 0 0 3px rgba(139, 21, 51, 0.14); }
+    textarea { min-height: 70px; resize: vertical; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .scale-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .scale-btn { flex: 1; min-width: fit-content; border: 1px solid var(--border); background: var(--bg); color: var(--ink); padding: 7px 8px; border-radius: 9px; font-size: 0.78rem; font-weight: 500; cursor: pointer; text-align: center; }
+    .scale-btn.active { background: var(--gradient); color: #fff; border-color: transparent; font-weight: 600; }
+    .price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 7px; margin-bottom: 8px; }
+    .price-opt { border: 1px solid var(--border); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 9px 8px; text-align: center; cursor: pointer; font-size: 0.78rem; }
+    .price-opt strong { display: block; font-size: 0.85rem; color: var(--wine-dark); }
+    .price-opt.active { background: var(--gradient); color: #fff; border-color: transparent; }
+    .price-opt.active strong { color: #fff; }
+    .wheel-box { background: #fdf9fa; border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+    .wheel-svg-wrap { display: flex; justify-content: center; margin: 8px 0; }
+    .wheel-svg { width: 100%; max-width: 310px; height: auto; user-select: none; }
+    .wheel-slice { cursor: pointer; transition: opacity 0.15s; }
+    .wheel-slice:hover { opacity: 0.88; }
+    .wheel-subpanel { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-top: 8px; }
+    .wheel-subhead { font-size: 0.84rem; font-weight: 700; color: var(--wine-dark); margin-bottom: 8px; }
+    .swatches { display: flex; flex-wrap: wrap; gap: 7px; }
+    .swatch-btn { border: 2px solid var(--border); background: #fff; border-radius: 999px; padding: 6px 11px; display: flex; align-items: center; gap: 6px; font-size: 0.8rem; cursor: pointer; color: var(--ink); }
+    .swatch-btn.active { border-color: var(--wine-dark); background: #faeff2; font-weight: 600; }
+    .dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.18); display: inline-block; flex-shrink: 0; }
+    .aroma-group-label { font-size: 0.75rem; font-weight: 700; color: var(--wine-mid); margin: 10px 0 6px; display: block; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { border: 1px solid var(--border); background: var(--bg); border-radius: 999px; padding: 5px 10px; font-size: 0.78rem; cursor: pointer; color: var(--ink); }
+    .chip.active { background: var(--gradient); color: #fff; border-color: transparent; }
+    .blic-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    @media (max-width: 480px) { .blic-grid { grid-template-columns: repeat(2, 1fr); } }
+    .blic-btn { border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: 9px 6px; text-align: center; font-size: 0.8rem; cursor: pointer; font-weight: 600; color: var(--ink); }
+    .blic-btn.active { background: #e6f4ef; border-color: var(--success); color: var(--success); }
+    .stars { display: flex; gap: 8px; font-size: 1.7rem; cursor: pointer; }
+    .star { color: #e2cfd4; }
+    .star.active { color: #c98a1c; }
+    .photo-box { border: 2px dashed #cfb1b9; border-radius: var(--radius); padding: 18px; text-align: center; background: #fdf9fa; }
+    .photo-preview { max-width: 100%; max-height: 250px; border-radius: 12px; margin-top: 12px; object-fit: contain; box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
+    .btn { border: none; border-radius: 12px; padding: 11px 15px; font-size: 0.9rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+    .btn-primary { background: var(--gradient); color: #fff; width: 100%; }
+    .btn-secondary { background: #f5e6ea; color: var(--wine-dark); }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--ink); }
+    .btn-sm { padding: 7px 11px; font-size: 0.8rem; border-radius: 9px; }
+    .btn-row { display: flex; gap: 10px; margin-top: 14px; }
+    .btn-row .btn { flex: 1; }
+    .blind-banner { background: linear-gradient(135deg, #3b0815 0%, #6b0f26 100%); color: #fff; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-size: 0.84rem; display: flex; align-items: center; gap: 10px; }
+    .tasting-item { display: flex; gap: 12px; align-items: center; cursor: pointer; }
+    .thumb { width: 64px; height: 80px; border-radius: 10px; object-fit: cover; background: #f5e6ea; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: var(--wine-mid); }
+    .badge { display: inline-block; font-size: 0.68rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; text-transform: uppercase; }
+    .badge-blind { background: #f7e4e9; color: var(--wine-dark); }
+    .badge-open { background: #e6f4ef; color: var(--success); }
+    .badge-q { background: #fff4e0; color: #996515; }
+    .compare-box { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: #fcf6f8; padding: 12px; border-radius: 12px; border: 1px solid var(--border); margin: 12px 0; font-size: 0.86rem; }
+    .compare-col h4 { margin: 0 0 6px 0; font-size: 0.78rem; text-transform: uppercase; color: var(--muted); }
+    .sat-summary { background: var(--bg); border-radius: 12px; padding: 12px; font-size: 0.84rem; margin: 10px 0; border: 1px solid var(--border); color: var(--ink); }
+    .sat-summary div { margin-bottom: 4px; }
+    .wine-lineup-item { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #fdf9fa; }
+    .stat-kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .stat-kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 8px; text-align: center; }
+    .stat-kpi strong { display: block; font-size: 1.25rem; color: var(--wine-dark); }
+    .stat-kpi span { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
+    .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.8rem; }
+    .bar-label { width: 110px; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-track { flex: 1; height: 10px; background: #f2e4e8; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--gradient); border-radius: 999px; }
+    .bar-val { width: 48px; text-align: end; font-weight: 700; color: var(--wine-dark); font-size: 0.78rem; }
+    .table-scroll { overflow-x: auto; margin-top: 8px; }
+    table.stats-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    table.stats-table th, table.stats-table td { border-bottom: 1px solid var(--border); padding: 7px 6px; text-align: start; }
+    table.stats-table th { color: var(--wine-dark); font-weight: 700; background: var(--bg); }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0; z-index: 50; }
+    .nav-btn { border: none; background: transparent; color: var(--muted); font-size: 0.74rem; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 12px; }
+    .nav-btn.active { color: var(--wine-dark); }
+    .nav-btn span.ico { font-size: 1.25rem; }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand" onclick="goHome()">
+    <svg width="36" height="36" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="wineGrad" x1="20" y1="15" x2="80" y2="85" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#590a1d"/><stop offset="100%" stop-color="#8f1836"/>
+        </linearGradient>
+      </defs>
+      <g transform="rotate(-40 50 50)" stroke="url(#wineGrad)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="43" y="8" width="14" height="6" rx="2"/>
+        <path d="M44 14 L44 28 L33 38 L33 88 Q33 92 38 92 L62 92 Q67 92 67 88 L67 38 L56 28 L56 14 Z"/>
+        <path d="M44 22 L56 26 M33 44 L54 36 L67 48 M33 58 L67 52 M33 74 L46 66 M56 68 L67 82"/>
+        <path d="M40 50 L60 50 L60 62 Q60 72 50 72 Q40 72 40 62 Z"/>
+        <path d="M42 63 Q50 67 58 63"/>
+        <line x1="50" y1="72" x2="50" y2="87"/><line x1="42" y1="87" x2="58" y2="87"/>
+      </g>
+    </svg>
+    <div class="brand-text"><h1>HA_VINO</h1><span id="tagline-el">WINE WITH FRIENDS · WSET</span></div>
+  </div>
+  <div class="lang-bar">
+    <button class="lang-btn" data-lang="es" onclick="setLang('es')">ES</button>
+    <button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" data-lang="he" onclick="setLang('he')">עב</button>
+    <button class="lang-btn" data-lang="ru" onclick="setLang('ru')">RU</button>
+  </div>
+</header>
+<main id="app"></main>
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-home" onclick="goHome()"><span class="ico">🍷</span><span data-i18n="navNew">Catar</span></button>
+  <button class="nav-btn" id="nav-sessions" onclick="showSessions()"><span class="ico">🎙️</span><span data-i18n="navSessions">Sesiones</span></button>
+  <button class="nav-btn" id="nav-history" onclick="showHistory()"><span class="ico">📚</span><span data-i18n="navHistory">Mis Catas</span></button>
+</nav>
+<script>
+let deferredPrompt = null;
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("./sw.js").catch(() => {});
+}
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; render(); });
+function installPWA() { if (!deferredPrompt) return; deferredPrompt.prompt(); deferredPrompt.userChoice.then(() => { deferredPrompt = null; render(); }); }
+
+function encodeData(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  let bin = ""; bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function decodeData(str) {
+  let b64 = String(str).trim().replace(/-/g, "+").replace(/_/g, "/");
+  while (b64.length % 4) b64 += "=";
+  const bin = atob(b64), bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+const WSET_COLORS = {
+  white: [{ id: "lemon-green", hex: "#e9f0b2" }, { id: "lemon", hex: "#f5e98c" }, { id: "gold", hex: "#dbb13b" }, { id: "amber", hex: "#c77826" }, { id: "brown", hex: "#6e421f" }],
+  rose: [{ id: "pink", hex: "#f2a0ab" }, { id: "salmon", hex: "#eb947a" }, { id: "orange", hex: "#e27d48" }],
+  red: [{ id: "purple", hex: "#54194d" }, { id: "ruby", hex: "#9b111e" }, { id: "garnet", hex: "#7d2522" }, { id: "tawny", hex: "#914424" }, { id: "brown", hex: "#542a18" }]
+};
+
+const WHEEL_DATA = [
+  { id: "redfruit", icon: "🍒", color: "#b81d3a", subColor: "#d94e67", names: { es: "Fruta Roja", en: "Red Fruit", he: "פרי אדום", ru: "Красные ягоды" }, items: { es: ["Fresa", "Frambuesa", "Cereza roja", "Arándano rojo"], en: ["Strawberry", "Raspberry", "Red Cherry", "Cranberry"], he: ["תות", "פטל", "דובדבן אדום", "חמוציות"], ru: ["Клубника", "Малина", "Красная вишня", "Клюква"] } },
+  { id: "blackfruit", icon: "🫐", color: "#521654", subColor: "#78317a", names: { es: "Fruta Negra", en: "Black Fruit", he: "פרי שחור", ru: "Чёрные ягоды" }, items: { es: ["Mora", "Cassis / Grosella", "Arándano", "Ciruela negra"], en: ["Blackberry", "Blackcurrant", "Blueberry", "Black Plum"], he: ["אוכמניה שחורה", "דומדמנית שחורה", "אוכמניה כחולה", "שזיף שחור"], ru: ["Ежевика", "Чёрная смородина", "Черника", "Чёрная слива"] } },
+  { id: "citrus", icon: "🍋", color: "#c2b025", subColor: "#dcd05a", names: { es: "Cítrico y Verde", en: "Citrus & Green", he: "הדרים וירוק", ru: "Цитрус / Зелёный" }, items: { es: ["Limón", "Pomelo", "Manzana verde", "Pera"], en: ["Lemon", "Grapefruit", "Green Apple", "Pear"], he: ["לימון", "אשכולית", "תפוח ירוק", "אגס"], ru: ["Лимон", "Грейпфрут", "Зелёное яблоко", "Груша"] } },
+  { id: "tropical", icon: "🍑", color: "#db832c", subColor: "#eba459", names: { es: "Hueso / Tropical", en: "Stone / Tropical", he: "גלעין וטרופי", ru: "Косточк. / Тропики" }, items: { es: ["Durazno", "Damasco", "Piña", "Mango / Maracuyá"], en: ["Peach", "Apricot", "Pineapple", "Mango / Passion Fruit"], he: ["אפרסק", "משמש", "אננס", "מנגו / פסיפלורה"], ru: ["Персик", "Абрикос", "Ананас", "Манго / Маракуйя"] } },
+  { id: "floral", icon: "🌸", color: "#cf6187", subColor: "#e38da9", names: { es: "Floral", en: "Floral", he: "פרחוני", ru: "Цветочный" }, items: { es: ["Rosa", "Violeta", "Flor de azahar", "Jazmín"], en: ["Rose", "Violet", "Orange Blossom", "Jasmine"], he: ["ורד", "סיגלית", "פריחת הדרים", "יסמין"], ru: ["Роза", "Фиалка", "Флёрдоранж", "Жасмин"] } },
+  { id: "herbal", icon: "🌿", color: "#3b7552", subColor: "#5b9973", names: { es: "Herbal / Especias", en: "Herbal & Spice", he: "עשבוני ותבלין", ru: "Травы и специи" }, items: { es: ["Pimiento verde", "Menta / Eucalipto", "Pimienta negra", "Regaliz / Clavo"], en: ["Bell Pepper", "Mint / Eucalyptus", "Black Pepper", "Liquorice / Clove"], he: ["פלפל ירוק", "מנטה / אקליפטוס", "פלפל שחור", "ליקריץ / ציפורן"], ru: ["Зелёный перец", "Мята / Эвкалипт", "Чёрный перец", "Лакрица / Гвоздика"] } },
+  { id: "oak", icon: "🪵", color: "#784525", subColor: "#9c6340", names: { es: "Roble / Tostado", en: "Oak & Roast", he: "אלון וקלוי", ru: "Дуб и обжарка" }, items: { es: ["Vainilla", "Cedro / Roble", "Chocolate / Cacao", "Café / Humo"], en: ["Vanilla", "Cedar / Oak", "Chocolate / Cocoa", "Coffee / Smoke"], he: ["וניל", "ארז / אלון", "שוקולד / קקאו", "קפה / עשן"], ru: ["Ваниль", "Кедр / Дуб", "Шоколад / Какао", "Кофе / Дым"] } },
+  { id: "dairy", icon: "🥐", color: "#c99a47", subColor: "#deb871", names: { es: "Levadura / Lácteo", en: "Yeast & Dairy", he: "שמרים וחמאה", ru: "Дрожжи и сливки" }, items: { es: ["Brioche / Pan", "Mantequilla", "Crema / Yogur", "Almendra / Avellana"], en: ["Brioche / Bread", "Butter", "Cream / Yogurt", "Almond / Hazelnut"], he: ["בריוש / לחם", "חמאה", "שמנת / יוגורט", "שקד / אגוז לוז"], ru: ["Бриошь / Хлеб", "Сливочное масло", "Сливки / Йогурт", "Миндаль / Фундук"] } },
+  { id: "earth", icon: "🪨", color: "#6b5e55", subColor: "#8f8177", names: { es: "Tierra y Mineral", en: "Earth & Mineral", he: "אדמה ומינרל", ru: "Земля и минералы" }, items: { es: ["Piedra mojada", "Tierra / Bosque", "Champiñón / Trufa", "Cuero / Tabaco"], en: ["Wet Stone", "Earth / Forest Floor", "Mushroom / Truffle", "Leather / Tobacco"], he: ["אבן רטובה", "אדמה / יער", "פטריות / כמהין", "עור / טבק"], ru: ["Мокрый камень", "Земля / Лес", "Грибы / Трюфель", "Кожа / Табак"] } }
+];
+
+const I18N = {
+  es: {
+    tagline: "Vino con Amigos · WSET", installPrompt: "Instala HA_VINO en tu teléfono", installBtn: "Instalar App",
+    navNew: "Catar", navSessions: "Sesiones", navHistory: "Mis Catas",
+    welcomeTitle: "Cata Sistemática (WSET)", welcomeSub: "Crea una sesión grupal como moderador, o realiza una cata individual rápida.",
+    hostCardTitle: "Moderar / Crear Sesión Grupal", hostCardDesc: "Prepara los vinos con anticipación, invita a tus amigos y reúne todos sus resultados en una página de estadísticas.",
+    blindTitle: "Cata Ciega Rápida", blindDesc: "Solo: WSET, rueda de sabores y precio en ₪ antes de revelar la etiqueta.",
+    openTitle: "Cata Abierta Rápida", openDesc: "Solo: fotografía la etiqueta al inicio y registra la ficha WSET.",
+    sessionsTitle: "Sesiones de Cata", createSessionBtn: "+ Crear Nueva Sesión", noSessions: "Aún no tienes sesiones creadas o recibidas.",
+    sessionTitleLbl: "Nombre de la sesión", sessionTitlePh: "Ej: Noche de Tintos a Ciegas",
+    hostNameLbl: "Tu nombre (Moderador)", hostNamePh: "Ej: Avi", lineupLbl: "Vinos de la sesión", addWineBtn: "+ Agregar Vino",
+    wineLabelLbl: "Nombre visible / Etiqueta en mesa", wineLabelPh: "Ej: Vino #1 (Misterioso)", modeLbl: "Modo",
+    secretInfoHint: "Datos reales (ocultos para invitados si es Ciega; puedes llenarlos ahora o al revelar)",
+    saveSessionBtn: "Guardar Sesión", hostedBy: "Moderada por", winesCount: "vinos", participantsCount: "participantes",
+    shareInviteBtn: "📤 Invitar Participantes (Link)", inviteCopied: "¡Link de invitación copiado! Envíalo por WhatsApp a tus amigos.",
+    viewStatsBtn: "📊 Ver Estadísticas", importResultBtn: "📥 Importar resultado de participante",
+    importPh: "Pega aquí el link o código que te envió un participante...", importDoBtn: "Importar",
+    importSuccess: "¡Resultados importados!", importError: "No se pudo leer el código de resultado.",
+    guestNameLbl: "Tu nombre (Participante)", guestNamePh: "Escribe tu nombre antes de catar...", enterNameAlert: "Por favor escribe tu nombre primero.",
+    tasteThisWine: "🍷 Catar este vino", completedBadge: "Catado ✓", pendingBadge: "Pendiente",
+    sendResultsBtn: "📤 Enviar mis resultados al Moderador", resultsCopied: "¡Tus resultados se copiaron! Pégalos en el WhatsApp del Moderador.",
+    revealEditBtn: "👁️ Revelar / Editar Botella Real", statsTitle: "Estadísticas de la Sesión",
+    kpiParticipants: "Participantes", kpiSubmissions: "Evaluaciones", kpiTopWine: "Mejor Puntuado",
+    avgRating: "Promedio", qualityConsensus: "Consenso Calidad WSET", priceConsensus: "Precio Estimado (₪) del Grupo",
+    topFlavors: "Sabores y Aromas más repetidos", structureAvg: "Perfil WSET Promedio (1–5)",
+    guestGuesses: "Respuestas y Predicciones por Participante", participantCol: "Participante",
+    shareReportBtn: "📤 Compartir Reporte Grupal", reportCopied: "¡Reporte estadístico copiado!", noDataYet: "Aún no hay evaluaciones en esta sesión.",
+    stepBlind1: "1. WSET SAT", stepBlind2: "2. Predicción", stepBlind3: "3. Revelar", stepOpen1: "1. Etiqueta", stepOpen2: "2. WSET SAT",
+    blindLockMsg: "Modo Ciego Activo: los datos reales de la botella permanecen ocultos.",
+    friendsLabel: "Amigos / Ocasión", friendsPlaceholder: "Ej: Cata con amigos",
+    secApp: "1. Vista (Appearance)", clarity: "Limpidez", clarityOpts: ["Limpio / Brillante", "Turbio"],
+    wineType: "Estilo / Color base", wineTypes: { white: "Blanco", rose: "Rosado", red: "Tinto" },
+    intensity: "Intensidad", intColorOpts: ["Pálido", "Medio", "Profundo"], colorTone: "Tono exacto",
+    colorNames: { "lemon-green": "Limón verdoso", "lemon": "Limón", "gold": "Dorado", "amber": "Ámbar", "brown": "Marrón", "pink": "Rosa", "salmon": "Salmón", "orange": "Naranja", "purple": "Púrpura", "ruby": "Rubí", "garnet": "Granate", "tawny": "Teja" },
+    secNose: "2. Nariz (Nose)", condition: "Condición", condOpts: ["Limpio", "Defectuoso"], aromaInt: "Intensidad aromática",
+    scale5Int: ["Ligera", "Media-", "Media", "Media+", "Pronunciada"],
+    aromaGroups: { primary: "Aromas Primarios", secondary: "Secundarios (Roble/Levadura)", tertiary: "Terciarios (Evolución)" },
+    aromasPrimary: ["Floral", "Fruta verde", "Cítricos", "Fruta de hueso", "Tropical", "Fruta roja", "Fruta negra", "Herbáceo", "Especias", "Mineral"],
+    aromasSecondary: ["Levadura / Brioche", "Mantequilla / Crema", "Vainilla / Roble", "Cedro / Humo"],
+    aromasTertiary: ["Fruta seca", "Cuero / Tierra / Hongos", "Frutos secos / Caramelo", "Miel / Jengibre"],
+    development: "Desarrollo", devOpts: ["Joven", "En evolución", "Maduro", "Pasado"], noseNotes: "Notas en nariz",
+    secPalate: "3. Boca y Rueda de Sabores", wheelTitle: "Rueda de Sabores Interactiva", wheelHint: "Toca cualquier porción para elegir sabores",
+    selectedFlavors: "Sabores marcados", sweetness: "Dulzor", sweetOpts: ["Seco", "Semiseco", "Medio seco", "Medio dulce", "Dulce", "Licoroso"],
+    acidity: "Acidez", tannin: "Taninos", scale5LowHigh: ["Baja", "Media-", "Media", "Media+", "Alta"],
+    alcohol: "Alcohol", alcOpts: ["Bajo", "Medio", "Alto"], body: "Cuerpo", bodyOpts: ["Ligero", "Medio-", "Medio", "Medio+", "Con cuerpo"],
+    flavorInt: "Intensidad de sabor", finish: "Final / Persistencia", finishOpts: ["Corto", "Medio-", "Medio", "Medio+", "Largo"], palateNotes: "Notas en boca",
+    secConc: "4. Conclusiones (BLIC)", blicLabel: "Criterios de Calidad", blicItems: { B: "Equilibrio", L: "Persistencia", I: "Intensidad", C: "Complejidad" },
+    qualityLabel: "Nivel de Calidad WSET", qualityOpts: ["Defectuoso", "Pobre", "Aceptable", "Bueno", "Muy Bueno", "Excelente"],
+    readinessLabel: "Momento de consumo", readinessOpts: ["Muy joven", "Listo (guarda)", "Beber ahora", "Pasado"],
+    perceivedPriceLabel: "¿Qué precio estimado le pondrías? (₪)", exactPricePlaceholder: "Monto exacto opcional (Ej: 95 ₪)",
+    personalRating: "Puntuación personal", next: "Siguiente", back: "Atrás",
+    guessTitle: "Tu Predicción a Ciegas", guessSub: "Basado en tu análisis WSET, ¿qué vino crees que es?",
+    guessGrape: "Cepa / Uva estimada", guessRegion: "País o Región estimada", guessVintage: "Añada estimada",
+    guessPrice: "Precio estimado en ₪ (elige una alternativa)",
+    priceTiers: [{ title: "Económico", range: "< 50 ₪" }, { title: "Medio", range: "50 – 100 ₪" }, { title: "Medio-Alto", range: "100 – 180 ₪" }, { title: "Premium", range: "180 – 350 ₪" }, { title: "Ícono", range: "350+ ₪" }],
+    lockAndReveal: "Bloquear WSET y Revelar Etiqueta 📸", saveSessionWine: "Guardar Evaluación en Sesión ✓",
+    revealTitle: "Revelar / Datos del Vino", revealSub: "Fotografía la etiqueta e ingresa los datos reales.",
+    takePhoto: "Fotografiar / Subir Etiqueta", changePhoto: "Cambiar foto", realWineInfo: "Datos de la Botella",
+    wineName: "Nombre del vino", winery: "Bodega", grape: "Cepa / Varietal", region: "Región / País", vintage: "Añada (Año)",
+    actualPrice: "Precio real (opcional)", actualPricePlaceholder: "Ej: 120 ₪", saveTasting: "Guardar Cata WSET",
+    comparison: "Ciega vs. Realidad", yourGuess: "Tu Predicción", reality: "Vino Real", estPriceShort: "Precio est.", realPriceShort: "Precio real",
+    historyTitle: "Historial de Catas", all: "Todas", blindOnly: "Ciegas", openOnly: "Abiertas",
+    emptyHistory: "No hay catas guardadas todavía.", shareBtn: "Compartir ficha WSET", copied: "¡Copiado al portapapeles!",
+    deleteBtn: "Eliminar", confirmDelete: "¿Eliminar?", untitled: "Vino sin nombre"
+  },
+  en: {
+    tagline: "Wine With Friends · WSET", installPrompt: "Install HA_VINO on your phone", installBtn: "Install App",
+    navNew: "Taste", navSessions: "Sessions", navHistory: "My Log",
+    welcomeTitle: "Systematic Tasting (WSET)", welcomeSub: "Host a moderated group tasting session, or start a quick solo tasting.",
+    hostCardTitle: "Moderate / Create Tasting Session", hostCardDesc: "Set up your wine lineup up front, invite guests, and collect everyone's results on a Statistics page.",
+    blindTitle: "Quick Blind Tasting", blindDesc: "Solo: WSET, flavor wheel & price in ₪ before revealing the label.",
+    openTitle: "Quick Open Tasting", openDesc: "Solo: snap the label first and fill the WSET sheet.",
+    sessionsTitle: "Tasting Sessions", createSessionBtn: "+ Create New Session", noSessions: "No tasting sessions created or joined yet.",
+    sessionTitleLbl: "Session Title", sessionTitlePh: "e.g., Friday Blind Tasting",
+    hostNameLbl: "Your Name (Moderator)", hostNamePh: "e.g., Avi", lineupLbl: "Session Wine Lineup", addWineBtn: "+ Add Wine",
+    wineLabelLbl: "Table Label / Display Name", wineLabelPh: "e.g., Wine #1 (Mystery)", modeLbl: "Mode",
+    secretInfoHint: "Actual wine details (hidden from guests if Blind; fill now or at reveal)",
+    saveSessionBtn: "Save Session", hostedBy: "Moderated by", winesCount: "wines", participantsCount: "participants",
+    shareInviteBtn: "📤 Invite Participants (Link)", inviteCopied: "Invite link copied! Share it with your friends on WhatsApp.",
+    viewStatsBtn: "📊 View Statistics", importResultBtn: "📥 Import Participant Result",
+    importPh: "Paste the result link or code sent by a participant...", importDoBtn: "Import",
+    importSuccess: "Participant results imported!", importError: "Could not read that result code.",
+    guestNameLbl: "Your Name (Participant)", guestNamePh: "Enter your name before tasting...", enterNameAlert: "Please enter your name first.",
+    tasteThisWine: "🍷 Taste this wine", completedBadge: "Tasted ✓", pendingBadge: "Pending",
+    sendResultsBtn: "📤 Send My Results to Moderator", resultsCopied: "Your results link is copied! Send it to the Moderator on WhatsApp.",
+    revealEditBtn: "👁️ Reveal / Edit Actual Bottle", statsTitle: "Session Statistics",
+    kpiParticipants: "Participants", kpiSubmissions: "Tastings", kpiTopWine: "Top Rated",
+    avgRating: "Average", qualityConsensus: "WSET Quality Consensus", priceConsensus: "Group Estimated Price (₪)",
+    topFlavors: "Top Flavor Wheel & Aroma Picks", structureAvg: "Group Average Structure (1–5)",
+    guestGuesses: "Participant Answers & Blind Guesses", participantCol: "Participant",
+    shareReportBtn: "📤 Share Group Report", reportCopied: "Group statistics report copied!", noDataYet: "No participant evaluations imported yet.",
+    stepBlind1: "1. WSET SAT", stepBlind2: "2. Blind Guess", stepBlind3: "3. Reveal", stepOpen1: "1. Label", stepOpen2: "2. WSET SAT",
+    blindLockMsg: "Blind Mode Active: actual bottle details remain hidden.",
+    friendsLabel: "Friends / Occasion", friendsPlaceholder: "e.g., Tasting with friends",
+    secApp: "1. Appearance", clarity: "Clarity", clarityOpts: ["Clear", "Hazy"],
+    wineType: "Wine Type", wineTypes: { white: "White", rose: "Rosé", red: "Red" },
+    intensity: "Intensity", intColorOpts: ["Pale", "Medium", "Deep"], colorTone: "Color",
+    colorNames: { "lemon-green": "Lemon-green", "lemon": "Lemon", "gold": "Gold", "amber": "Amber", "brown": "Brown", "pink": "Pink", "salmon": "Salmon", "orange": "Orange", "purple": "Purple", "ruby": "Ruby", "garnet": "Garnet", "tawny": "Tawny" },
+    secNose: "2. Nose", condition: "Condition", condOpts: ["Clean", "Unclean"], aromaInt: "Intensity",
+    scale5Int: ["Light", "Medium-", "Medium", "Medium+", "Pronounced"],
+    aromaGroups: { primary: "Primary", secondary: "Secondary (Oak/Yeast)", tertiary: "Tertiary (Ageing)" },
+    aromasPrimary: ["Floral", "Green Fruit", "Citrus", "Stone Fruit", "Tropical", "Red Fruit", "Black Fruit", "Herbaceous", "Spices", "Mineral"],
+    aromasSecondary: ["Yeast / Brioche", "Butter / Cream", "Vanilla / Oak", "Cedar / Smoke"],
+    aromasTertiary: ["Dried Fruit", "Leather / Earth / Mushroom", "Nutty / Caramel", "Honey / Ginger"],
+    development: "Development", devOpts: ["Youthful", "Developing", "Fully Developed", "Tired"], noseNotes: "Nose Notes",
+    secPalate: "3. Palate & Flavor Wheel", wheelTitle: "Interactive Flavor Wheel", wheelHint: "Tap any slice to pick specific flavors",
+    selectedFlavors: "Selected Flavors", sweetness: "Sweetness", sweetOpts: ["Dry", "Off-dry", "Medium-dry", "Medium-sweet", "Sweet", "Luscious"],
+    acidity: "Acidity", tannin: "Tannin", scale5LowHigh: ["Low", "Medium-", "Medium", "Medium+", "High"],
+    alcohol: "Alcohol", alcOpts: ["Low", "Medium", "High"], body: "Body", bodyOpts: ["Light", "Medium-", "Medium", "Medium+", "Full"],
+    flavorInt: "Flavor Intensity", finish: "Finish", finishOpts: ["Short", "Medium-", "Medium", "Medium+", "Long"], palateNotes: "Palate Notes",
+    secConc: "4. Conclusions (BLIC)", blicLabel: "Quality Indicators", blicItems: { B: "Balance", L: "Length", I: "Intensity", C: "Complexity" },
+    qualityLabel: "WSET Quality Level", qualityOpts: ["Faulty", "Poor", "Acceptable", "Good", "Very Good", "Outstanding"],
+    readinessLabel: "Readiness", readinessOpts: ["Too young", "Can drink (ageing)", "Drink now", "Too old"],
+    perceivedPriceLabel: "Estimated Value / Price (₪)", exactPricePlaceholder: "Optional exact estimate (e.g., 95 ₪)",
+    personalRating: "Personal Rating", next: "Next", back: "Back",
+    guessTitle: "Your Blind Guess", guessSub: "Based on your WSET analysis, what is in the glass?",
+    guessGrape: "Guessed Grape / Varietal", guessRegion: "Guessed Country / Region", guessVintage: "Guessed Vintage",
+    guessPrice: "Estimated Price in ₪ (select an option)",
+    priceTiers: [{ title: "Value", range: "< 50 ₪" }, { title: "Mid-range", range: "50 – 100 ₪" }, { title: "Upper-Mid", range: "100 – 180 ₪" }, { title: "Premium", range: "180 – 350 ₪" }, { title: "Icon", range: "350+ ₪" }],
+    lockAndReveal: "Lock WSET & Reveal Label 📸", saveSessionWine: "Save Evaluation to Session ✓",
+    revealTitle: "Reveal / Bottle Details", revealSub: "Snap the label and enter actual bottle details.",
+    takePhoto: "Take / Upload Label Photo", changePhoto: "Change Photo", realWineInfo: "Bottle Details",
+    wineName: "Wine Name", winery: "Winery", grape: "Grape / Varietal", region: "Region / Country", vintage: "Vintage (Year)",
+    actualPrice: "Actual Bottle Price (optional)", actualPricePlaceholder: "e.g., 120 ₪", saveTasting: "Save WSET Tasting",
+    comparison: "Blind vs. Reality", yourGuess: "Your Guess", reality: "Actual Wine", estPriceShort: "Est. Price", realPriceShort: "Actual Price",
+    historyTitle: "Tasting Log", all: "All", blindOnly: "Blind", openOnly: "Open",
+    emptyHistory: "No tastings saved yet.", shareBtn: "Share WSET Sheet", copied: "Copied to clipboard!",
+    deleteBtn: "Delete", confirmDelete: "Delete this item?", untitled: "Unnamed Wine"
+  },
+  he: {
+    tagline: "יין עם חברים · WSET", installPrompt: "התקינו את HA_VINO בטלפון", installBtn: "התקן אפליקציה",
+    navNew: "טעימה", navSessions: "מפגשים", navHistory: "היומן שלי",
+    welcomeTitle: "טעימה שיטתית (WSET)", welcomeSub: "נהלו מפגש טעימה קבוצתי כמנחים, או בצעו טעימה אישית מהירה.",
+    hostCardTitle: "ניהול / יצירת מפגש טעימה", hostCardDesc: "הגדירו מראש את רשימת היינות, הזמינו חברים ואספו את כל התוצאות לדף סטטיסטיקות.",
+    blindTitle: "טעימה עיוורת מהירה", blindDesc: "אישי: WSET, גלגל טעמים ומחיר ב-₪ לפני חשיפת התווית.",
+    openTitle: "טעימה גלויה מהירה", openDesc: "אישי: צלמו תווית מראש ומלאו דף WSET.",
+    sessionsTitle: "מפגשי טעימה", createSessionBtn: "+ צור מפגש חדש", noSessions: "אין עדיין מפגשי טעימה.",
+    sessionTitleLbl: "שם המפגש", sessionTitlePh: "למשל: ערב טעימה עיוורת",
+    hostNameLbl: "השם שלך (מנחה)", hostNamePh: "למשל: אבי", lineupLbl: "יינות המפגש", addWineBtn: "+ הוסף יין",
+    wineLabelLbl: "כינוי היין בשולחן", wineLabelPh: "למשל: יין מס' 1", modeLbl: "מצב",
+    secretInfoHint: "פרטים אמיתיים (מוסתרים מהאורחים בעיוור; ניתן למלא כעת או בחשיפה)",
+    saveSessionBtn: "שמור מפגש", hostedBy: "בהנחיית", winesCount: "יינות", participantsCount: "משתתפים",
+    shareInviteBtn: "📤 הזמן משתתפים (קישור)", inviteCopied: "קישור ההזמנה הועתק! שלחו אותו בוואטסאפ.",
+    viewStatsBtn: "📊 דף סטטיסטיקות", importResultBtn: "📥 ייבוא תוצאת משתתף",
+    importPh: "הדביקו כאן את הקישור או הקוד ששלח משתתף...", importDoBtn: "ייבוא",
+    importSuccess: "תוצאות המשתתף נוספו למפגש!", importError: "לא ניתן לקרוא את קוד התוצאה.",
+    guestNameLbl: "השם שלך (משתתף)", guestNamePh: "הקלידו את שמכם לפני הטעימה...", enterNameAlert: "נא להזין את שמכם קודם.",
+    tasteThisWine: "🍷 טעם יין זה", completedBadge: "נטעם ✓", pendingBadge: "ממתין",
+    sendResultsBtn: "📤 שלח את התוצאות שלי למנחה", resultsCopied: "קישור התוצאות הועתק! שלחו אותו למנחה בוואטסאפ.",
+    revealEditBtn: "👁️ חשיפה / עריכת בקבוק אמיתי", statsTitle: "סטטיסטיקות המפגש",
+    kpiParticipants: "משתתפים", kpiSubmissions: "הערכות", kpiTopWine: "היין המוביל",
+    avgRating: "ממוצע", qualityConsensus: "התפלגות איכות WSET", priceConsensus: "מחיר משוער קבוצתי (₪)",
+    topFlavors: "טעמים וארומות מובילים", structureAvg: "ממוצע מבנה WSET (1–5)",
+    guestGuesses: "ניחושים והערכות לפי משתתף", participantCol: "משתתף",
+    shareReportBtn: "📤 שתף דוח קבוצתי", reportCopied: "דוח הסטטיסטיקות הועתק!", noDataYet: "אין עדיין הערכות במפגש זה.",
+    stepBlind1: "1. WSET SAT", stepBlind2: "2. ניחוש", stepBlind3: "3. חשיפה", stepOpen1: "1. תווית", stepOpen2: "2. WSET SAT",
+    blindLockMsg: "מצב עיוור פעיל: פרטי היין האמיתיים מוסתרים.",
+    friendsLabel: "חברים / אירוע", friendsPlaceholder: "למשל: טעימה עם חברים",
+    secApp: "1. מראה", clarity: "צלילות", clarityOpts: ["צלול", "עכור"],
+    wineType: "סוג היין", wineTypes: { white: "לבן", rose: "רוזה", red: "אדום" },
+    intensity: "עוצמת צבע", intColorOpts: ["חיוור", "בינוני", "עמוק"], colorTone: "גוון",
+    colorNames: { "lemon-green": "לימון-ירקרק", "lemon": "לימון", "gold": "זהוב", "amber": "ענבר", "brown": "חום", "pink": "ורוד", "salmon": "סלמון", "orange": "כתום", "purple": "סגול", "ruby": "רובי", "garnet": "גרנט", "tawny": "חום-אדמדם" },
+    secNose: "2. אף", condition: "מצב", condOpts: ["נקי", "פגום"], aromaInt: "עוצמת ארומה",
+    scale5Int: ["קלה", "בינונית-", "בינונית", "בינונית+", "עוצמתית"],
+    aromaGroups: { primary: "ראשוניות", secondary: "שניוניות (עץ/שמרים)", tertiary: "שלישוניות (התבגרות)" },
+    aromasPrimary: ["פרחוני", "פרי ירוק", "הדרים", "גלעין", "טרופי", "פרי אדום", "פרי שחור", "עשבוני", "תבלינים", "מינרלי"],
+    aromasSecondary: ["שמרים / בריוש", "חמאה / שמנת", "וניל / אלון", "ארז / עשן"],
+    aromasTertiary: ["פירות יבשים", "עור / אדמה / פטריות", "אגוזים / קרמל", "דבש / ג'ינג'ר"],
+    development: "התפתחות", devOpts: ["צעיר", "מתפתח", "בשל", "עייף"], noseNotes: "הערות אף",
+    secPalate: "3. חיך וגלגל טעמים", wheelTitle: "גלגל טעמים אינטראקטיבי", wheelHint: "לחצו על פלח לבחירת טעמים",
+    selectedFlavors: "טעמים שנבחרו", sweetness: "מתיקות", sweetOpts: ["יבש", "חצי יבש", "חצי מתוק-", "חצי מתוק", "מתוק", "מתוק מאוד"],
+    acidity: "חמיצות", tannin: "טאנינים", scale5LowHigh: ["נמוך", "בינוני-", "בינוני", "בינוני+", "גבוה"],
+    alcohol: "אלכוהול", alcOpts: ["נמוך", "בינוני", "גבוה"], body: "גוף", bodyOpts: ["קל", "בינוני-", "בינוני", "בינוני+", "מלא"],
+    flavorInt: "עוצמת טעם", finish: "סיומת", finishOpts: ["קצרה", "בינונית-", "בינונית", "בינונית+", "ארוכה"], palateNotes: "הערות חיך",
+    secConc: "4. מסקנות (BLIC)", blicLabel: "מדדי איכות", blicItems: { B: "איזון", L: "אורך", I: "עוצמה", C: "מורכבות" },
+    qualityLabel: "רמת איכות WSET", qualityOpts: ["פגום", "ירוד", "סביר", "טוב", "טוב מאוד", "יוצא מן הכלל"],
+    readinessLabel: "מוכנות לשתייה", readinessOpts: ["צעיר מדי", "מוכן (יישון)", "לשתות כעת", "מבוגר מדי"],
+    perceivedPriceLabel: "מחיר משוער (₪)", exactPricePlaceholder: "סכום מדויק אופציונלי (למשל: 95 ₪)",
+    personalRating: "דירוג אישי", next: "הבא", back: "חזרה",
+    guessTitle: "הניחוש העיוור שלך", guessSub: "בהתבסס על ניתוח ה-WSET, איזה יין זה?",
+    guessGrape: "זן ענבים משוער", guessRegion: "מדינה / אזור משוער", guessVintage: "בציר משוער",
+    guessPrice: "מחיר משוער ב-₪ (בחרו אפשרות)",
+    priceTiers: [{ title: "נגיש", range: "< 50 ₪" }, { title: "בינוני", range: "50 – 100 ₪" }, { title: "בינוני-גבוה", range: "100 – 180 ₪" }, { title: "פרימיום", range: "180 – 350 ₪" }, { title: "אייקון", range: "350+ ₪" }],
+    lockAndReveal: "נעל WSET וחשוף תווית 📸", saveSessionWine: "שמור הערכה במפגש ✓",
+    revealTitle: "חשיפה / פרטי היין", revealSub: "צלמו תווית והזינו פרטים אמיתיים.",
+    takePhoto: "צילום / העלאת תווית", changePhoto: "החלף תמונה", realWineInfo: "פרטי הבקבוק",
+    wineName: "שם היין", winery: "יקב", grape: "זן ענבים", region: "אזור / מדינה", vintage: "בציר (שנה)",
+    actualPrice: "מחיר אמיתי (אופציונלי)", actualPricePlaceholder: "למשל: 120 ₪", saveTasting: "שמור טעימת WSET",
+    comparison: "ניחוש מול מציאות", yourGuess: "הניחוש שלך", reality: "היין האמיתי", estPriceShort: "מחיר משוער", realPriceShort: "מחיר אמיתי",
+    historyTitle: "יומן טעימות", all: "הכל", blindOnly: "עיוורות", openOnly: "גלויות",
+    emptyHistory: "אין עדיין טעימות שמורות.", shareBtn: "שתף דף WSET", copied: "הועתק!",
+    deleteBtn: "מחק", confirmDelete: "למחוק?", untitled: "יין ללא שם"
+  },
+  ru: {
+    tagline: "Вино с друзьями · WSET", installPrompt: "Установите HA_VINO на телефон", installBtn: "Установить",
+    navNew: "Дегустация", navSessions: "Сессии", navHistory: "Записи",
+    welcomeTitle: "Систематическая дегустация (WSET)", welcomeSub: "Создайте групповую сессию как модератор или проведите быструю личную дегустацию.",
+    hostCardTitle: "Модерировать / Создать сессию", hostCardDesc: "Настройте список вин заранее, пригласите друзей и соберите все результаты на странице статистики.",
+    blindTitle: "Быстрая слепая", blindDesc: "Соло: WSET, колесо вкусов и цена в ₪ до раскрытия этикетки.",
+    openTitle: "Быстрая открытая", openDesc: "Соло: фото этикетки сразу и карта WSET.",
+    sessionsTitle: "Сессии дегустации", createSessionBtn: "+ Создать сессию", noSessions: "Пока нет созданных или полученных сессий.",
+    sessionTitleLbl: "Название сессии", sessionTitlePh: "Напр.: Пятничная слепая",
+    hostNameLbl: "Ваше имя (Модератор)", hostNamePh: "Напр.: Ави", lineupLbl: "Список вин сессии", addWineBtn: "+ Добавить вино",
+    wineLabelLbl: "Метка вина на столе", wineLabelPh: "Напр.: Вино #1", modeLbl: "Режим",
+    secretInfoHint: "Настоящие данные (скрыты для гостей в слепом режиме; заполните сейчас или при раскрытии)",
+    saveSessionBtn: "Сохранить сессию", hostedBy: "Модератор:", winesCount: "вин", participantsCount: "участников",
+    shareInviteBtn: "📤 Пригласить участников (ссылка)", inviteCopied: "Ссылка-приглашение скопирована! Отправьте её в WhatsApp.",
+    viewStatsBtn: "📊 Статистика", importResultBtn: "📥 Импорт результата участника",
+    importPh: "Вставьте ссылку или код от участника...", importDoBtn: "Импорт",
+    importSuccess: "Результаты участника добавлены!", importError: "Не удалось прочитать код результата.",
+    guestNameLbl: "Ваше имя (Участник)", guestNamePh: "Введите имя перед началом...", enterNameAlert: "Сначала введите ваше имя.",
+    tasteThisWine: "🍷 Дегустировать", completedBadge: "Готово ✓", pendingBadge: "Ожидает",
+    sendResultsBtn: "📤 Отправить результаты Модератору", resultsCopied: "Ссылка с результатами скопирована! Отправьте её модератору.",
+    revealEditBtn: "👁️ Раскрыть / Изменить бутылку", statsTitle: "Статистика сессии",
+    kpiParticipants: "Участники", kpiSubmissions: "Оценки", kpiTopWine: "Лидер",
+    avgRating: "Среднее", qualityConsensus: "Консенсус качества WSET", priceConsensus: "Оценка цены группой (₪)",
+    topFlavors: "Популярные вкусы и ароматы", structureAvg: "Средняя структура WSET (1–5)",
+    guestGuesses: "Ответы и догадки участников", participantCol: "Участник",
+    shareReportBtn: "📤 Поделиться отчётом", reportCopied: "Отчёт скопирован!", noDataYet: "В этой сессии пока нет оценок.",
+    stepBlind1: "1. WSET SAT", stepBlind2: "2. Догадка", stepBlind3: "3. Раскрытие", stepOpen1: "1. Этикетка", stepOpen2: "2. WSET SAT",
+    blindLockMsg: "Слепой режим: реальные данные бутылки скрыты.",
+    friendsLabel: "Друзья / Повод", friendsPlaceholder: "Напр.: Вечер с друзьями",
+    secApp: "1. Внешний вид", clarity: "Прозрачность", clarityOpts: ["Прозрачное", "Мутное"],
+    wineType: "Тип вина", wineTypes: { white: "Белое", rose: "Розовое", red: "Красное" },
+    intensity: "Интенсивность", intColorOpts: ["Бледный", "Средний", "Глубокий"], colorTone: "Оттенок",
+    colorNames: { "lemon-green": "Лимонно-зелёный", "lemon": "Лимонный", "gold": "Золотистый", "amber": "Янтарный", "brown": "Коричневый", "pink": "Розовый", "salmon": "Лососёвый", "orange": "Оранжевый", "purple": "Пурпурный", "ruby": "Рубиновый", "garnet": "Гранатовый", "tawny": "Рыжеватый" },
+    secNose: "2. Аромат", condition: "Чистота", condOpts: ["Чистый", "С дефектом"], aromaInt: "Интенсивность",
+    scale5Int: ["Слабая", "Средн.-", "Средняя", "Средн.+", "Выраженная"],
+    aromaGroups: { primary: "Первичные", secondary: "Вторичные (Дуб/Дрожжи)", tertiary: "Третичные (Выдержка)" },
+    aromasPrimary: ["Цветочный", "Зелёные фрукты", "Цитрусовые", "Косточковые", "Тропические", "Красные ягоды", "Чёрные ягоды", "Травянистый", "Пряности", "Минеральный"],
+    aromasSecondary: ["Дрожжи / Бриошь", "Масло / Сливки", "Ваниль / Дуб", "Кедр / Дым"],
+    aromasTertiary: ["Сухофрукты", "Кожа / Земля / Грибы", "Орехи / Карамель", "Мёд / Имбирь"],
+    development: "Развитие", devOpts: ["Молодое", "Развивающееся", "Зрелое", "Уставшее"], noseNotes: "Заметки об аромате",
+    secPalate: "3. Вкус и Колесо вкусов", wheelTitle: "Интерактивное колесо вкусов", wheelHint: "Нажмите на сектор для выбора вкусов",
+    selectedFlavors: "Выбранные вкусы", sweetness: "Сладость", sweetOpts: ["Сухое", "Полусухое", "Среднесухое", "Полусладкое", "Сладкое", "Ликёрное"],
+    acidity: "Кислотность", tannin: "Танины", scale5LowHigh: ["Низк.", "Средн.-", "Средн.", "Средн.+", "Высок."],
+    alcohol: "Алкоголь", alcOpts: ["Низкий", "Средний", "Высокий"], body: "Тело", bodyOpts: ["Лёгкое", "Средн.-", "Среднее", "Средн.+", "Полное"],
+    flavorInt: "Интенсивность вкуса", finish: "Послевкусие", finishOpts: ["Короткое", "Средн.-", "Среднее", "Средн.+", "Длинное"], palateNotes: "Заметки о вкусе",
+    secConc: "4. Заключение (BLIC)", blicLabel: "Критерии качества", blicItems: { B: "Баланс", L: "Длина", I: "Интенсивность", C: "Сложность" },
+    qualityLabel: "Уровень качества WSET", qualityOpts: ["Дефектное", "Плохое", "Приемлемое", "Хорошее", "Очень хорошее", "Выдающееся"],
+    readinessLabel: "Готовность", readinessOpts: ["Слишком молодое", "Можно пить (выдержка)", "Пить сейчас", "Прошло пик"],
+    perceivedPriceLabel: "Примерная цена (₪)", exactPricePlaceholder: "Точная сумма (напр.: 95 ₪)",
+    personalRating: "Личная оценка", next: "Далее", back: "Назад",
+    guessTitle: "Слепая догадка", guessSub: "На основе анализа WSET — что это за вино?",
+    guessGrape: "Предполагаемый сорт", guessRegion: "Страна / Регион", guessVintage: "Предполагаемый год",
+    guessPrice: "Примерная цена в ₪ (выберите вариант)",
+    priceTiers: [{ title: "Базовое", range: "< 50 ₪" }, { title: "Среднее", range: "50 – 100 ₪" }, { title: "Выше средн.", range: "100 – 180 ₪" }, { title: "Премиум", range: "180 – 350 ₪" }, { title: "Икона", range: "350+ ₪" }],
+    lockAndReveal: "Зафиксировать WSET и открыть этикетку 📸", saveSessionWine: "Сохранить оценку в сессию ✓",
+    revealTitle: "Раскрыть / Данные бутылки", revealSub: "Снимите этикетку и введите реальные данные.",
+    takePhoto: "Снять / Загрузить этикетку", changePhoto: "Изменить фото", realWineInfo: "Данные бутылки",
+    wineName: "Название вина", winery: "Винодельня", grape: "Сорт винограда", region: "Регион / Страна", vintage: "Винтаж (Год)",
+    actualPrice: "Реальная цена (необязательно)", actualPricePlaceholder: "Напр.: 120 ₪", saveTasting: "Сохранить запись WSET",
+    comparison: "Догадка vs Реальность", yourGuess: "Ваша догадка", reality: "Настоящее вино", estPriceShort: "Ожид. цена", realPriceShort: "Реальн. цена",
+    historyTitle: "Журнал дегустаций", all: "Все", blindOnly: "Слепые", openOnly: "Открытые",
+    emptyHistory: "Пока нет сохранённых дегустаций.", shareBtn: "Поделиться картой WSET", copied: "Скопировано!",
+    deleteBtn: "Удалить", confirmDelete: "Удалить?", untitled: "Вино без названия"
+  }
+};
+
+let lang = localStorage.getItem("ha_vino_lang") || "es";
+let tastings = JSON.parse(localStorage.getItem("ha_vino_wset_tastings") || "[]");
+let sessions = JSON.parse(localStorage.getItem("ha_vino_sessions") || "[]");
+let guestName = localStorage.getItem("ha_vino_guest_name") || "";
+let view = "home", historyFilter = "all", selectedId = null, selectedSessionId = null, editingWineId = null, draft = null, sessionDraft = null, activeWheelCat = 0, wineEditTarget = null;
+
+function t(key) { return I18N[lang][key] || I18N.es[key] || key; }
+function esc(str) { return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
+function saveSessionsStore() { localStorage.setItem("ha_vino_sessions", JSON.stringify(sessions)); }
+
+function setLang(newLang) {
+  lang = newLang;
+  localStorage.setItem("ha_vino_lang", lang);
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "he" ? "rtl" : "ltr";
+  document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+  document.getElementById("tagline-el").textContent = t("tagline");
+  document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
+  render();
+}
+
+function checkUrlParams() {
+  const params = new URLSearchParams(window.location.search);
+  const sParam = params.get("s"), rParam = params.get("r");
+  if (sParam) {
+    try {
+      const payload = decodeData(sParam);
+      if (payload && payload.id && Array.isArray(payload.wines)) {
+        let existing = sessions.find(x => x.id === payload.id);
+        if (!existing) {
+          existing = {
+            id: payload.id, title: payload.title, hostName: payload.hostName, date: payload.date || new Date().toISOString(), isHost: false,
+            wines: payload.wines.map(w => ({ id: w.id, label: w.label, mode: w.mode, wineName: w.wineName || "", winery: w.winery || "", grape: w.grape || "", region: w.region || "", vintage: w.vintage || "", actualPrice: w.actualPrice || "", photo: "" })),
+            submissions: []
+          };
+          sessions.unshift(existing); saveSessionsStore();
+        }
+        selectedSessionId = existing.id; view = "sessionDetail";
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    } catch (e) {}
+  } else if (rParam) {
+    try {
+      const res = decodeData(rParam);
+      if (res && res.sId && res.pName && Array.isArray(res.items)) {
+        mergeSubmissionIntoSession(res);
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    } catch (e) {}
+  }
+}
+
+function mergeSubmissionIntoSession(res) {
+  let sess = sessions.find(x => x.id === res.sId);
+  if (!sess) {
+    sess = { id: res.sId, title: res.sTitle || "Tasting Session", hostName: "", date: new Date().toISOString(), isHost: true, wines: res.items.map((it, idx) => ({ id: it.wId, label: `Wine #${idx + 1}`, mode: it.m || "blind" })), submissions: [] };
+    sessions.unshift(sess);
+  }
+  if (!sess.submissions) sess.submissions = [];
+  res.items.forEach(item => {
+    const full = unpackCompactTasting(item, res.pName);
+    const idx = sess.submissions.findIndex(s => s.sessionWineId === full.sessionWineId && s.participantName === full.participantName);
+    if (idx >= 0) sess.submissions[idx] = full; else sess.submissions.push(full);
+  });
+  saveSessionsStore(); selectedSessionId = sess.id; view = "stats";
+}
+
+function packCompactTasting(item) {
+  return { wId: item.sessionWineId, m: item.mode, cl: item.clarity, wt: item.wineType, ci: item.colorIntensity, co: item.color, cd: item.condition, ai: item.aromaIntensity, ap: item.aromasPrimary, as: item.aromasSecondary, at: item.aromasTertiary, dv: item.development, nn: item.noseNotes, sw: item.sweetness, ac: item.acidity, ta: item.tannin, al: item.alcohol, bo: item.body, fi: item.flavorIntensity, fn: item.finish, fw: item.flavorWheel, pn: item.palateNotes, bl: item.blic, qu: item.quality, re: item.readiness, gp: item.guessPrice, gpe: item.guessPriceExact, ra: item.rating, gg: item.guessGrape, gr: item.guessRegion, gv: item.guessVintage };
+}
+function unpackCompactTasting(c, pName) {
+  return { sessionWineId: c.wId, participantName: pName, mode: c.m || "blind", clarity: c.cl || 0, wineType: c.wt || "red", colorIntensity: c.ci || 1, color: c.co || "ruby", condition: c.cd || 0, aromaIntensity: c.ai || 2, aromasPrimary: c.ap || [], aromasSecondary: c.as || [], aromasTertiary: c.at || [], development: c.dv || 0, noseNotes: c.nn || "", sweetness: c.sw || 0, acidity: c.ac || 2, tannin: c.ta || 2, alcohol: c.al || 1, body: c.bo || 2, flavorIntensity: c.fi || 2, finish: c.fn || 2, flavorWheel: c.fw || [], palateNotes: c.pn || "", blic: c.bl || [], quality: c.qu || 3, readiness: c.re || 1, guessPrice: c.gp || 1, guessPriceExact: c.gpe || "", rating: c.ra || 4, guessGrape: c.gg || "", guessRegion: c.gr || "", guessVintage: c.gv || "" };
+}
+
+function createEmptyDraft(mode, sessionId = null, sessionWineId = null, wineObj = null) {
+  return {
+    id: Date.now().toString(), date: new Date().toISOString(), mode, sessionId, sessionWineId, step: 1, friends: "",
+    clarity: 0, wineType: "red", colorIntensity: 1, color: "ruby", condition: 0, aromaIntensity: 2, aromasPrimary: [], aromasSecondary: [], aromasTertiary: [], development: 0, noseNotes: "",
+    sweetness: 0, acidity: 2, tannin: 2, alcohol: 1, body: 2, flavorIntensity: 2, finish: 2, flavorWheel: [], palateNotes: "",
+    blic: [], quality: 3, readiness: 1, guessPrice: 1, guessPriceExact: "", rating: 4, guessGrape: "", guessRegion: "", guessVintage: "", photo: "",
+    wineName: (mode === "open" && wineObj) ? (wineObj.wineName || wineObj.label) : "", winery: (mode === "open" && wineObj) ? (wineObj.winery || "") : "",
+    grape: (mode === "open" && wineObj) ? (wineObj.grape || "") : "", region: (mode === "open" && wineObj) ? (wineObj.region || "") : "",
+    vintage: (mode === "open" && wineObj) ? (wineObj.vintage || "") : "", actualPrice: (mode === "open" && wineObj) ? (wineObj.actualPrice || "") : ""
+  };
+}
+
+function startMode(mode) { draft = createEmptyDraft(mode); activeWheelCat = 0; view = "wizard"; render(); window.scrollTo(0, 0); }
+function startSessionWineTasting(sessionId, wineId) {
+  const sess = sessions.find(s => s.id === sessionId); if (!sess) return;
+  const pName = sess.isHost ? (sess.hostName || "Host") : guestName.trim();
+  if (!pName) { alert(t("enterNameAlert")); return; }
+  const wineObj = sess.wines.find(w => w.id === wineId); if (!wineObj) return;
+  draft = createEmptyDraft(wineObj.mode, sessionId, wineId, wineObj);
+  draft.participantName = pName; draft.friends = sess.title;
+  if (wineObj.mode === "open") draft.step = 2;
+  activeWheelCat = 0; view = "wizard"; render(); window.scrollTo(0, 0);
+}
+
+function goHome() { view = "home"; render(); }
+function showSessions() { view = "sessions"; render(); }
+function showHistory() { view = "history"; render(); }
+function openDetail(id) { selectedId = id; view = "detail"; render(); window.scrollTo(0, 0); }
+function openSession(id) { selectedSessionId = id; view = "sessionDetail"; render(); window.scrollTo(0, 0); }
+function openStats(id) { selectedSessionId = id; view = "stats"; render(); window.scrollTo(0, 0); }
+
+function startCreateSession() {
+  sessionDraft = {
+    id: "s" + Date.now().toString(36), title: "", hostName: guestName || "", date: new Date().toISOString(), isHost: true,
+    wines: [
+      { id: "w1", label: "Wine #1", mode: "blind", wineName: "", winery: "", grape: "", region: "", vintage: "", actualPrice: "", photo: "" },
+      { id: "w2", label: "Wine #2", mode: "blind", wineName: "", winery: "", grape: "", region: "", vintage: "", actualPrice: "", photo: "" }
+    ], submissions: []
+  };
+  view = "createSession"; render(); window.scrollTo(0, 0);
+}
+function addSessionWineRow() {
+  const n = sessionDraft.wines.length + 1;
+  sessionDraft.wines.push({ id: "w" + Date.now().toString(36) + n, label: `Wine #${n}`, mode: "blind", wineName: "", winery: "", grape: "", region: "", vintage: "", actualPrice: "", photo: "" });
+  render();
+}
+function removeSessionWineRow(idx) { if (sessionDraft.wines.length <= 1) return; sessionDraft.wines.splice(idx, 1); render(); }
+function saveNewSession() {
+  if (!sessionDraft.title.trim()) sessionDraft.title = "HA_VINO Tasting";
+  if (!sessionDraft.hostName.trim()) sessionDraft.hostName = "Host";
+  guestName = sessionDraft.hostName.trim(); localStorage.setItem("ha_vino_guest_name", guestName);
+  sessions.unshift(sessionDraft); saveSessionsStore();
+  selectedSessionId = sessionDraft.id; sessionDraft = null; view = "sessionDetail"; render(); window.scrollTo(0, 0);
+}
+
+function handlePhotoUpload(e, targetObj, prop = "photo") {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const img = new Image();
+    img.onload = function() {
+      const maxW = 800; let w = img.width, h = img.height;
+      if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+      const canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h;
+      canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+      targetObj[prop] = canvas.toDataURL("image/jpeg", 0.72);
+      if (targetObj === wineEditTarget) saveSessionsStore();
+      render();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function scaleControl(field, options) {
+  return `<div class="scale-row">` + options.map((lbl, idx) => `<button type="button" class="scale-btn ${draft[field] === idx ? "active" : ""}" onclick="draft['${field}']=${idx}; render();">${lbl}</button>`).join("") + `</div>`;
+}
+function toggleArrayItem(field, val) { const arr = draft[field], i = arr.indexOf(val); if (i >= 0) arr.splice(i, 1); else arr.push(val); render(); }
+function priceControlHtml(labelText) {
+  const tiers = t("priceTiers").map((p, idx) => `<button type="button" class="price-opt ${draft.guessPrice === idx ? "active" : ""}" onclick="draft.guessPrice=${idx}; render();"><strong>${p.range}</strong><span>${p.title}</span></button>`).join("");
+  return `<div class="field"><label class="field-label">${labelText}</label><div class="price-grid">${tiers}</div><input type="text" value="${esc(draft.guessPriceExact)}" placeholder="${t("exactPricePlaceholder")}" oninput="draft.guessPriceExact=this.value" /></div>`;
+}
+
+function polarToXY(cx, cy, r, angleDeg) { const rad = (angleDeg - 90) * Math.PI / 180; return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) }; }
+function annularSectorPath(cx, cy, rIn, rOut, a0, a1) {
+  const p1 = polarToXY(cx, cy, rOut, a0), p2 = polarToXY(cx, cy, rOut, a1), p3 = polarToXY(cx, cy, rIn, a1), p4 = polarToXY(cx, cy, rIn, a0), largeArc = (a1 - a0) > 180 ? 1 : 0;
+  return `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${rOut} ${rOut} 0 ${largeArc} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)} L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)} A ${rIn} ${rIn} 0 ${largeArc} 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)} Z`;
+}
+function selectWheelCat(catIdx) { activeWheelCat = catIdx; render(); }
+function toggleWheelFlavor(catIdx, subIdx) {
+  activeWheelCat = catIdx; const key = `${catIdx}-${subIdx}`;
+  if (!draft.flavorWheel) draft.flavorWheel = [];
+  const pos = draft.flavorWheel.indexOf(key); if (pos >= 0) draft.flavorWheel.splice(pos, 1); else draft.flavorWheel.push(key);
+  render();
+}
+function renderFlavorWheel() {
+  const cx = 180, cy = 180, catAngle = 360 / WHEEL_DATA.length; let pathsHtml = "", iconsHtml = "";
+  WHEEL_DATA.forEach((cat, cIdx) => {
+    const startA = cIdx * catAngle, endA = startA + catAngle, isCatActive = activeWheelCat === cIdx, catCount = (draft.flavorWheel || []).filter(k => k.startsWith(cIdx + "-")).length;
+    pathsHtml += `<path d="${annularSectorPath(cx, cy, 54, 106, startA + 0.8, endA - 0.8)}" fill="${cat.color}" stroke="#ffffff" stroke-width="${isCatActive ? 3 : 1.5}" opacity="${isCatActive ? 1 : 0.84}" class="wheel-slice" onclick="selectWheelCat(${cIdx})"><title>${cat.names[lang]}</title></path>`;
+    const midA = startA + catAngle / 2, pos = polarToXY(cx, cy, 80, midA);
+    iconsHtml += `<text x="${pos.x.toFixed(1)}" y="${pos.y.toFixed(1)}" font-size="18" text-anchor="middle" dominant-baseline="central" style="pointer-events:none;">${cat.icon}</text>`;
+    if (catCount > 0) {
+      const bPos = polarToXY(cx, cy, 98, midA + 10);
+      iconsHtml += `<circle cx="${bPos.x.toFixed(1)}" cy="${bPos.y.toFixed(1)}" r="7" fill="#fff"/><text x="${bPos.x.toFixed(1)}" y="${bPos.y.toFixed(1)}" font-size="9" font-weight="700" fill="#4a0d1c" text-anchor="middle" dominant-baseline="central" style="pointer-events:none;">${catCount}</text>`;
+    }
+    const subAngle = catAngle / 4;
+    cat.items[lang].forEach((subName, sIdx) => {
+      const sA = startA + sIdx * subAngle, eA = sA + subAngle, selected = (draft.flavorWheel || []).includes(`${cIdx}-${sIdx}`);
+      pathsHtml += `<path d="${annularSectorPath(cx, cy, 108, selected ? 172 : 164, sA + 0.6, eA - 0.6)}" fill="${selected ? '#6b0f26' : cat.subColor}" stroke="#ffffff" stroke-width="${selected ? 2.2 : 1.2}" opacity="${selected ? 1 : (isCatActive ? 0.92 : 0.65)}" class="wheel-slice" onclick="toggleWheelFlavor(${cIdx}, ${sIdx})"><title>${subName}</title></path>`;
+    });
+  });
+  const activeCat = WHEEL_DATA[activeWheelCat];
+  const subChips = activeCat.items[lang].map((subName, sIdx) => `<button type="button" class="chip ${(draft.flavorWheel || []).includes(`${activeWheelCat}-${sIdx}`) ? "active" : ""}" onclick="toggleWheelFlavor(${activeWheelCat}, ${sIdx})">${subName}</button>`).join("");
+  const catTabs = WHEEL_DATA.map((cat, idx) => `<button type="button" class="chip ${activeWheelCat === idx ? "active" : ""}" onclick="selectWheelCat(${idx})">${cat.icon} ${cat.names[lang]}</button>`).join("");
+  const selectedChips = (draft.flavorWheel || []).map(key => { const [ci, si] = key.split("-").map(Number), c = WHEEL_DATA[ci]; return c ? `<button type="button" class="chip active" onclick="toggleWheelFlavor(${ci}, ${si})">${c.icon} ${c.items[lang][si]} ✕</button>` : ""; }).join("");
+  const totalSel = (draft.flavorWheel || []).length;
+  return `<div class="wheel-box"><div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;"><strong style="color:var(--wine-dark);">🎡 ${t("wheelTitle")}</strong><span class="muted" style="font-size:0.78rem;">${t("wheelHint")}</span></div><div class="wheel-svg-wrap"><svg viewBox="0 0 360 360" direction="ltr" class="wheel-svg">${pathsHtml}${iconsHtml}<circle cx="${cx}" cy="${cy}" r="50" fill="#ffffff" stroke="#ebdadd" stroke-width="2"/><text x="${cx}" y="${cy - 12}" text-anchor="middle" font-size="22">${activeCat.icon}</text><text x="${cx}" y="${cy + 10}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6b0f26">${activeCat.names[lang]}</text><text x="${cx}" y="${cy + 25}" text-anchor="middle" font-size="9.5" fill="#7a4955">${totalSel} ✓</text></svg></div><div class="chips" style="margin-bottom:8px;">${catTabs}</div><div class="wheel-subpanel"><div class="wheel-subhead"><span>${activeCat.icon} ${activeCat.names[lang]}</span></div><div class="chips">${subChips}</div></div>${totalSel > 0 ? `<div style="margin-top:10px;"><span class="aroma-group-label" style="margin-top:4px;">${t("selectedFlavors")} (${totalSel}):</span><div class="chips">${selectedChips}</div></div>` : ""}</div>`;
+}
+
+function render() {
+  document.getElementById("nav-home").classList.toggle("active", view === "home" || view === "wizard");
+  document.getElementById("nav-sessions").classList.toggle("active", ["sessions", "createSession", "sessionDetail", "stats", "editSessionWine"].includes(view));
+  document.getElementById("nav-history").classList.toggle("active", view === "history" || view === "detail");
+  const app = document.getElementById("app");
+  if (view === "home") app.innerHTML = renderHome();
+  else if (view === "wizard") app.innerHTML = renderWizard();
+  else if (view === "sessions") app.innerHTML = renderSessionsList();
+  else if (view === "createSession") app.innerHTML = renderCreateSession();
+  else if (view === "sessionDetail") app.innerHTML = renderSessionDetail();
+  else if (view === "editSessionWine") app.innerHTML = renderEditSessionWine();
+  else if (view === "stats") app.innerHTML = renderStats();
+  else if (view === "history") app.innerHTML = renderHistory();
+  else if (view === "detail") app.innerHTML = renderDetail();
+}
+
+function renderHome() {
+  const installHtml = deferredPrompt ? `<div class="install-banner"><span>📲 ${t("installPrompt")}</span><button class="btn btn-secondary btn-sm" onclick="installPWA()">${t("installBtn")}</button></div>` : "";
+  const bannerHtml = `<div class="hero-wrap"><img src="./banner.jpg" alt="HA_VINO Banner" class="hero-banner" onerror="if(!this.dataset.t1){this.dataset.t1=1;this.src='./banner.png';}else if(!this.dataset.t2){this.dataset.t2=1;this.src='./banner.jpeg';}else{this.parentElement.style.display='none';}" /><div class="hero-overlay"><strong>HA_VINO</strong><span>${t("tagline")}</span></div></div>`;
+  return `${installHtml}${bannerHtml}<div class="card"><h2>${t("welcomeTitle")}</h2><p class="muted">${t("welcomeSub")}</p><div class="mode-grid"><div class="mode-card host-highlight" onclick="startCreateSession()"><span class="mode-icon">🎙️</span><strong>${t("hostCardTitle")}</strong><p>${t("hostCardDesc")}</p></div><div class="mode-card" onclick="startMode('blind')"><span class="mode-icon">🎭</span><strong>${t("blindTitle")}</strong><p>${t("blindDesc")}</p></div><div class="mode-card" onclick="startMode('open')"><span class="mode-icon">🍾</span><strong>${t("openTitle")}</strong><p>${t("openDesc")}</p></div></div></div>`;
+}
+
+function renderSessionsList() {
+  const listHtml = sessions.length ? sessions.map(s => {
+    const subs = s.submissions || [], uniqueP = new Set(subs.map(x => x.participantName)).size;
+    return `<div class="card" style="cursor:pointer;" onclick="openSession('${s.id}')"><div style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><span class="badge ${s.isHost ? "badge-blind" : "badge-open"}">${s.isHost ? "🎙️ Host" : "🥂 Guest"}</span><span class="muted" style="font-size:0.75rem;">${new Date(s.date).toLocaleDateString()}</span></div><h3 style="margin:6px 0 2px;">${esc(s.title)}</h3><div class="muted">${t("hostedBy")} <strong>${esc(s.hostName || "-")}</strong> · ${s.wines.length} ${t("winesCount")} · ${uniqueP} ${t("participantsCount")}</div></div>`;
+  }).join("") : `<div class="card"><p class="muted">${t("noSessions")}</p></div>`;
+  return `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:10px;"><h2 style="margin:0;">${t("sessionsTitle")}</h2><button class="btn btn-primary btn-sm" style="width:auto;" onclick="startCreateSession()">${t("createSessionBtn")}</button></div>${listHtml}`;
+}
+
+function renderCreateSession() {
+  const winesHtml = sessionDraft.wines.map((w, idx) => `
+    <div class="wine-lineup-item">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;"><strong>#${idx + 1}</strong>${sessionDraft.wines.length > 1 ? `<button type="button" class="btn btn-outline btn-sm" onclick="removeSessionWineRow(${idx})">✕</button>` : ""}</div>
+      <div class="grid-2">
+        <div class="field"><label class="field-label">${t("wineLabelLbl")}</label><input type="text" value="${esc(w.label)}" placeholder="${t("wineLabelPh")}" oninput="sessionDraft.wines[${idx}].label=this.value" /></div>
+        <div class="field"><label class="field-label">${t("modeLbl")}</label><select onchange="sessionDraft.wines[${idx}].mode=this.value"><option value="blind" ${w.mode==="blind"?"selected":""}>🎭 ${t("blindOnly")}</option><option value="open" ${w.mode==="open"?"selected":""}>🍾 ${t("openOnly")}</option></select></div>
+      </div>
+      <details><summary class="muted" style="cursor:pointer; font-size:0.78rem;">🔒 ${t("secretInfoHint")}</summary>
+        <div class="grid-2" style="margin-top:8px;">
+          <input type="text" value="${esc(w.wineName)}" placeholder="${t("wineName")}" oninput="sessionDraft.wines[${idx}].wineName=this.value" />
+          <input type="text" value="${esc(w.winery)}" placeholder="${t("winery")}" oninput="sessionDraft.wines[${idx}].winery=this.value" />
+          <input type="text" value="${esc(w.grape)}" placeholder="${t("grape")}" oninput="sessionDraft.wines[${idx}].grape=this.value" />
+          <input type="text" value="${esc(w.region)}" placeholder="${t("region")}" oninput="sessionDraft.wines[${idx}].region=this.value" />
+          <input type="number" value="${esc(w.vintage)}" placeholder="${t("vintage")}" oninput="sessionDraft.wines[${idx}].vintage=this.value" />
+          <input type="text" value="${esc(w.actualPrice)}" placeholder="${t("actualPricePlaceholder")}" oninput="sessionDraft.wines[${idx}].actualPrice=this.value" />
+        </div>
+      </details>
+    </div>
+  `).join("");
+  return `<div class="card"><h2>🎙️ ${t("createSessionBtn").replace("+ ", "")}</h2><div class="field"><label class="field-label">${t("sessionTitleLbl")}</label><input type="text" value="${esc(sessionDraft.title)}" placeholder="${t("sessionTitlePh")}" oninput="sessionDraft.title=this.value" /></div><div class="field"><label class="field-label">${t("hostNameLbl")}</label><input type="text" value="${esc(sessionDraft.hostName)}" placeholder="${t("hostNamePh")}" oninput="sessionDraft.hostName=this.value" /></div><label class="field-label">${t("lineupLbl")}</label>${winesHtml}<button type="button" class="btn btn-secondary btn-sm" style="margin-bottom:14px;" onclick="addSessionWineRow()">${t("addWineBtn")}</button><div class="btn-row"><button class="btn btn-outline" onclick="showSessions()">${t("back")}</button><button class="btn btn-primary" onclick="saveNewSession()">${t("saveSessionBtn")}</button></div></div>`;
+}
+
+function shareSessionInvite(sessionId) {
+  const sess = sessions.find(s => s.id === sessionId); if (!sess) return;
+  const cleanPayload = { id: sess.id, title: sess.title, hostName: sess.hostName, date: sess.date, wines: sess.wines.map(w => ({ id: w.id, label: w.label, mode: w.mode, ...(w.mode === "open" ? { wineName: w.wineName, winery: w.winery, grape: w.grape, region: w.region, vintage: w.vintage, actualPrice: w.actualPrice } : {}) })) };
+  const baseUrl = window.location.origin + window.location.pathname, inviteUrl = `${baseUrl}?s=${encodeData(cleanPayload)}`;
+  if (navigator.share) navigator.share({ title: sess.title, text: `🍷 ${sess.title} (${t("hostedBy")} ${sess.hostName})`, url: inviteUrl }).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(inviteUrl).then(() => alert(t("inviteCopied")));
+}
+
+function sendGuestResults(sessionId) {
+  const sess = sessions.find(s => s.id === sessionId); if (!sess) return;
+  const pName = sess.isHost ? (sess.hostName || "Host") : guestName.trim();
+  const mine = (sess.submissions || []).filter(sub => sub.participantName === pName); if (!mine.length) return;
+  const baseUrl = window.location.origin + window.location.pathname, resUrl = `${baseUrl}?r=${encodeData({ sId: sess.id, sTitle: sess.title, pName, items: mine.map(packCompactTasting) })}`;
+  if (navigator.share) navigator.share({ title: `HA_VINO: ${pName}`, text: `🍷 ${pName} — ${sess.title}`, url: resUrl }).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(resUrl).then(() => alert(t("resultsCopied")));
+}
+
+function importResultFromInput(sessionId) {
+  const inputEl = document.getElementById("import-res-input"), raw = (inputEl ? inputEl.value : "").trim(); if (!raw) return;
+  try {
+    let code = raw; if (raw.includes("r=")) { const m = raw.match(/[?&]r=([A-Za-z0-9_-]+)/); if (m) code = m[1]; }
+    const res = decodeData(code); if (!res || !res.pName || !Array.isArray(res.items)) throw new Error();
+    res.sId = sessionId; mergeSubmissionIntoSession(res); alert(t("importSuccess")); render();
+  } catch (e) { alert(t("importError")); }
+}
+
+function renderSessionDetail() {
+  const sess = sessions.find(s => s.id === selectedSessionId); if (!sess) return renderSessionsList();
+  const subs = sess.submissions || [], pName = sess.isHost ? (sess.hostName || "Host") : guestName.trim();
+  const myCount = subs.filter(x => x.participantName === pName).length, uniqueP = Array.from(new Set(subs.map(x => x.participantName)));
+  const winesHtml = sess.wines.map((w, idx) => {
+    const myDone = subs.some(x => x.sessionWineId === w.id && x.participantName === pName), totalW = subs.filter(x => x.sessionWineId === w.id).length;
+    return `<div class="wine-lineup-item"><div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;"><div><span class="badge ${w.mode==="blind"?"badge-blind":"badge-open"}">${w.mode==="blind" ? t("blindOnly") : t("openOnly")}</span> ${myDone ? `<span class="badge badge-open">${t("completedBadge")}</span>` : `<span class="badge badge-q">${t("pendingBadge")}</span>`}</div><span class="muted" style="font-size:0.78rem;">${totalW} ${t("kpiSubmissions")}</span></div><h3 style="margin:6px 0 4px;">${esc(w.label || `Wine #${idx + 1}`)}</h3>${(sess.isHost || w.mode === "open") && w.wineName ? `<div class="muted">${esc(w.wineName)} ${w.vintage ? `(${esc(w.vintage)})` : ""} ${w.grape ? `· ${esc(w.grape)}` : ""}</div>` : ""}<div class="btn-row" style="margin-top:8px;"><button class="btn btn-primary btn-sm" onclick="startSessionWineTasting('${sess.id}', '${w.id}')">${t("tasteThisWine")}</button>${sess.isHost ? `<button class="btn btn-secondary btn-sm" onclick="openEditSessionWine('${sess.id}', '${w.id}')">${t("revealEditBtn")}</button>` : ""}</div></div>`;
+  }).join("");
+  return `<div class="card"><div style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><span class="badge ${sess.isHost?"badge-blind":"badge-open"}">${sess.isHost ? "🎙️ Moderator" : "🥂 Guest"}</span><span class="muted">${new Date(sess.date).toLocaleDateString()}</span></div><h2 style="margin:6px 0 4px;">${esc(sess.title)}</h2><p class="muted" style="margin-top:0;">${t("hostedBy")} <strong>${esc(sess.hostName || "-")}</strong></p>${sess.isHost ? `<div class="btn-row" style="margin-top:8px;"><button class="btn btn-primary btn-sm" onclick="shareSessionInvite('${sess.id}')">${t("shareInviteBtn")}</button><button class="btn btn-secondary btn-sm" onclick="openStats('${sess.id}')">${t("viewStatsBtn")}</button></div>` : `<div class="field" style="margin-top:10px; margin-bottom:6px;"><label class="field-label">${t("guestNameLbl")}</label><input type="text" value="${esc(guestName)}" placeholder="${t("guestNamePh")}" oninput="guestName=this.value; localStorage.setItem('ha_vino_guest_name', guestName);" /></div>`}</div>${winesHtml}${!sess.isHost && myCount > 0 ? `<div class="card"><button class="btn btn-primary" onclick="sendGuestResults('${sess.id}')">${t("sendResultsBtn")}</button></div>` : ""}${sess.isHost ? `<div class="card"><h3 class="sec-title">📥 ${t("importResultBtn")}</h3><div style="display:flex; gap:8px;"><input id="import-res-input" type="text" placeholder="${t("importPh")}" /><button class="btn btn-primary btn-sm" style="width:auto;" onclick="importResultFromInput('${sess.id}')">${t("importDoBtn")}</button></div>${uniqueP.length ? `<div class="chips" style="margin-top:10px;">${uniqueP.map(p => `<span class="chip active">👤 ${esc(p)}</span>`).join("")}</div>` : ""}<div class="btn-row"><button class="btn btn-outline btn-sm" onclick="deleteSession('${sess.id}')">🗑️ ${t("deleteBtn")}</button></div></div>` : ""}`;
+}
+
+function openEditSessionWine(sessionId, wineId) {
+  const sess = sessions.find(s => s.id === sessionId); if (!sess) return;
+  wineEditTarget = sess.wines.find(w => w.id === wineId); selectedSessionId = sessionId; editingWineId = wineId; view = "editSessionWine"; render(); window.scrollTo(0, 0);
+}
+function renderEditSessionWine() {
+  if (!wineEditTarget) return renderSessionDetail();
+  const w = wineEditTarget;
+  return `<div class="card"><h2>👁️ ${t("revealTitle")}</h2><p class="muted">${esc(w.label)}</p><div class="photo-box field"><input id="wine-photo-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event, wineEditTarget, 'photo')" /><button type="button" class="btn btn-secondary" onclick="document.getElementById('wine-photo-input').click()">📷 ${w.photo ? t("changePhoto") : t("takePhoto")}</button>${w.photo ? `<div><img src="${w.photo}" class="photo-preview" /></div>` : ""}</div><div class="field"><label class="field-label">${t("wineName")}</label><input type="text" value="${esc(w.wineName)}" oninput="wineEditTarget.wineName=this.value" /></div><div class="grid-2"><div class="field"><label class="field-label">${t("winery")}</label><input type="text" value="${esc(w.winery)}" oninput="wineEditTarget.winery=this.value" /></div><div class="field"><label class="field-label">${t("vintage")}</label><input type="number" value="${esc(w.vintage)}" oninput="wineEditTarget.vintage=this.value" /></div></div><div class="grid-2"><div class="field"><label class="field-label">${t("grape")}</label><input type="text" value="${esc(w.grape)}" oninput="wineEditTarget.grape=this.value" /></div><div class="field"><label class="field-label">${t("region")}</label><input type="text" value="${esc(w.region)}" oninput="wineEditTarget.region=this.value" /></div></div><div class="field"><label class="field-label">${t("actualPrice")}</label><input type="text" value="${esc(w.actualPrice)}" placeholder="${t("actualPricePlaceholder")}" oninput="wineEditTarget.actualPrice=this.value" /></div><div class="btn-row"><button class="btn btn-primary" onclick="saveSessionsStore(); openSession('${selectedSessionId}');">${t("saveSessionBtn")}</button></div></div>`;
+}
+function deleteSession(id) { if (!confirm(t("confirmDelete"))) return; sessions = sessions.filter(s => s.id !== id); saveSessionsStore(); showSessions(); }
+
+function renderStats() {
+  const sess = sessions.find(s => s.id === selectedSessionId); if (!sess) return renderSessionsList();
+  const subs = sess.submissions || [], participants = Array.from(new Set(subs.map(s => s.participantName)));
+  if (!subs.length) return `<div class="card"><h2>📊 ${t("statsTitle")}</h2><p class="muted">${t("noDataYet")}</p><button class="btn btn-outline" onclick="openSession('${sess.id}')">${t("back")}</button></div>`;
+  let bestWineLabel = "-", bestAvg = -1;
+  sess.wines.forEach(w => { const ws = subs.filter(x => x.sessionWineId === w.id); if (ws.length) { const avg = ws.reduce((a, b) => a + (b.rating || 0), 0) / ws.length; if (avg > bestAvg) { bestAvg = avg; bestWineLabel = w.wineName || w.label; } } });
+  const wineStatsCards = sess.wines.map((w) => {
+    const ws = subs.filter(x => x.sessionWineId === w.id); if (!ws.length) return "";
+    const n = ws.length, avgRating = (ws.reduce((a, b) => a + b.rating, 0) / n).toFixed(1);
+    const qCounts = {}; ws.forEach(x => { qCounts[x.quality] = (qCounts[x.quality] || 0) + 1; });
+    const qBars = Object.entries(qCounts).sort((a, b) => b[1] - a[1]).map(([qi, cnt]) => `<div class="bar-row"><span class="bar-label">${t("qualityOpts")[qi]}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(cnt / n * 100)}%"></div></div><span class="bar-val">${cnt}/${n}</span></div>`).join("");
+    const pCounts = {}; ws.forEach(x => { pCounts[x.guessPrice] = (pCounts[x.guessPrice] || 0) + 1; });
+    const pBars = t("priceTiers").map((pt, pi) => { const cnt = pCounts[pi] || 0; return cnt ? `<div class="bar-row"><span class="bar-label">${pt.range}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(cnt / n * 100)}%"></div></div><span class="bar-val">${Math.round(cnt / n * 100)}%</span></div>` : ""; }).join("");
+    const fCounts = {}; ws.forEach(x => (x.flavorWheel || []).forEach(fk => { fCounts[fk] = (fCounts[fk] || 0) + 1; }));
+    const topF = Object.entries(fCounts).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([fk, cnt]) => { const [ci, si] = fk.split("-").map(Number), cat = WHEEL_DATA[ci]; return `<div class="bar-row"><span class="bar-label">${cat ? `${cat.icon} ${cat.items[lang][si]}` : fk}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(cnt / n * 100)}%"></div></div><span class="bar-val">${Math.round(cnt / n * 100)}%</span></div>`; }).join("");
+    const avgStruct = (key) => (ws.reduce((a, b) => a + (b[key] || 0), 0) / n + 1).toFixed(1);
+    const rowsHtml = ws.map(x => { const tier = t("priceTiers")[x.guessPrice]; return `<tr><td><strong>${esc(x.participantName)}</strong></td><td>${"★".repeat(x.rating)}</td><td>${t("qualityOpts")[x.quality]}</td><td>${esc(x.guessGrape || "-")}</td><td>${esc(x.guessRegion || "-")}</td><td>${esc(x.guessVintage || "-")}</td><td>${esc([tier ? tier.range : "", x.guessPriceExact].filter(Boolean).join(" / "))}</td></tr>`; }).join("");
+    return `<div class="card"><div style="display:flex; justify-content:space-between; align-items:center; gap:8px;"><span class="badge ${w.mode==="blind"?"badge-blind":"badge-open"}">${esc(w.label)}</span><strong style="color:#c98a1c; font-size:1.1rem;">★ ${avgRating} / 5</strong></div><h3 style="margin:6px 0 2px;">${esc(w.wineName || w.label)}</h3><p class="muted" style="margin-top:0;">${[w.winery, w.grape, w.region, w.vintage, w.actualPrice ? `${t("realPriceShort")}: ${w.actualPrice}` : ""].filter(Boolean).map(esc).join(" · ")}</p>${w.photo ? `<div style="text-align:center; margin-bottom:10px;"><img src="${w.photo}" class="photo-preview" style="max-height:170px;" /></div>` : ""}<div class="sat-summary"><strong>${t("structureAvg")}:</strong> ${t("acidity")}: ${avgStruct("acidity")} · ${t("tannin")}: ${avgStruct("tannin")} · ${t("body")}: ${avgStruct("body")} · ${t("finish")}: ${avgStruct("finish")}</div><h4 style="margin:10px 0 6px; font-size:0.85rem;">🏆 ${t("qualityConsensus")}</h4>${qBars}<h4 style="margin:12px 0 6px; font-size:0.85rem;">💰 ${t("priceConsensus")}</h4>${pBars}${topF ? `<h4 style="margin:12px 0 6px; font-size:0.85rem;">🎡 ${t("topFlavors")}</h4>${topF}` : ""}<h4 style="margin:12px 0 4px; font-size:0.85rem;">🎭 ${t("guestGuesses")}</h4><div class="table-scroll"><table class="stats-table"><thead><tr><th>${t("participantCol")}</th><th>★</th><th>WSET</th><th>${t("grape")}</th><th>${t("region")}</th><th>${t("vintage")}</th><th>${t("estPriceShort")}</th></tr></thead><tbody>${rowsHtml}</tbody></table></div></div>`;
+  }).join("");
+  return `<div class="card"><div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;"><h2 style="margin:0;">📊 ${t("statsTitle")}</h2><button class="btn btn-outline btn-sm" onclick="openSession('${sess.id}')">${t("back")}</button></div><p class="muted" style="margin-top:0;">${esc(sess.title)}</p><div class="stat-kpi-grid"><div class="stat-kpi"><strong>${participants.length}</strong><span>${t("kpiParticipants")}</span></div><div class="stat-kpi"><strong>${subs.length}</strong><span>${t("kpiSubmissions")}</span></div><div class="stat-kpi"><strong style="font-size:0.95rem;">${esc(bestWineLabel)}</strong><span>${t("kpiTopWine")} (★${bestAvg.toFixed(1)})</span></div></div><button class="btn btn-primary" onclick="shareGroupReport('${sess.id}')">${t("shareReportBtn")}</button></div>${wineStatsCards}`;
+}
+
+function shareGroupReport(sessionId) {
+  const sess = sessions.find(s => s.id === sessionId); if (!sess) return;
+  const subs = sess.submissions || [], lines = [`🍷 HA_VINO · ${sess.title}`, `${t("kpiParticipants")}: ${new Set(subs.map(s => s.participantName)).size}`, ""];
+  sess.wines.forEach(w => { const ws = subs.filter(x => x.sessionWineId === w.id); if (!ws.length) return; lines.push(`🍾 ${w.wineName || w.label}${w.actualPrice ? ` (${w.actualPrice})` : ""}: ★ ${(ws.reduce((a, b) => a + b.rating, 0) / ws.length).toFixed(1)}/5 (${ws.length})`); });
+  const text = lines.join("\n");
+  if (navigator.share) navigator.share({ title: sess.title, text }).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => alert(t("reportCopied")));
+}
+
+function renderWizard() {
+  const isBlind = draft.mode === "blind", inSession = Boolean(draft.sessionId);
+  const steps = isBlind ? (inSession ? [t("stepBlind1"), t("stepBlind2")] : [t("stepBlind1"), t("stepBlind2"), t("stepBlind3")]) : (inSession ? [t("stepOpen2")] : [t("stepOpen1"), t("stepOpen2")]);
+  let stepperHtml = `<div class="stepper">`;
+  steps.forEach((label, idx) => { const num = (inSession && !isBlind) ? 2 : idx + 1; stepperHtml += `<div class="step-pill ${draft.step === num ? "active" : (draft.step > num ? "done" : "")}">${label}</div>`; });
+  stepperHtml += `</div>`;
+  let bodyHtml = "";
+  if (isBlind) { bodyHtml = draft.step === 1 ? renderWsetStep(true) : (draft.step === 2 ? renderGuessStep() : renderRevealAndPhotoStep(true)); }
+  else { bodyHtml = draft.step === 1 ? renderRevealAndPhotoStep(false) : renderWsetStep(false); }
+  return stepperHtml + bodyHtml;
+}
+
+function renderWsetStep(isBlind) {
+  const inSession = Boolean(draft.sessionId);
+  const typeBtns = ["white", "rose", "red"].map(wt => `<button type="button" class="scale-btn ${draft.wineType === wt ? "active" : ""}" onclick="draft.wineType='${wt}'; draft.color=WSET_COLORS['${wt}'][0].id; render();">${t("wineTypes")[wt]}</button>`).join("");
+  const colorSwatches = WSET_COLORS[draft.wineType].map(c => `<button type="button" class="swatch-btn ${draft.color === c.id ? "active" : ""}" onclick="draft.color='${c.id}'; render();"><span class="dot" style="background:${c.hex}"></span>${t("colorNames")[c.id]}</button>`).join("");
+  const renderAromaGroup = (field, listKey) => `<div class="chips">${t(listKey).map((lbl, idx) => `<button type="button" class="chip ${draft[field].includes(idx) ? "active" : ""}" onclick="toggleArrayItem('${field}', ${idx})">${lbl}</button>`).join("")}</div>`;
+  const blicHtml = Object.entries(t("blicItems")).map(([k, lbl]) => `<button type="button" class="blic-btn ${draft.blic.includes(k) ? "active" : ""}" onclick="toggleArrayItem('blic', '${k}')">${lbl}</button>`).join("");
+  const starsHtml = [1, 2, 3, 4, 5].map(n => `<span class="star ${draft.rating >= n ? "active" : ""}" onclick="draft.rating=${n}; render();">★</span>`).join("");
+  const nextAction = isBlind ? "draft.step=2; render(); window.scrollTo(0,0);" : "saveTasting();";
+  const nextLabel = isBlind ? t("next") : (inSession ? t("saveSessionWine") : t("saveTasting"));
+  const backAction = inSession ? `openSession('${draft.sessionId}');` : (isBlind ? "goHome();" : "draft.step=1; render(); window.scrollTo(0,0);");
+
+  return `
+    ${isBlind ? `<div class="blind-banner">🔒 <span>${t("blindLockMsg")}</span></div>` : ""}
+    ${isBlind && !inSession ? `<div class="card"><div class="field" style="margin-bottom:0;"><label class="field-label">${t("friendsLabel")}</label><input type="text" value="${esc(draft.friends)}" placeholder="${t("friendsPlaceholder")}" oninput="draft.friends=this.value" /></div></div>` : ""}
+    <div class="card"><h3 class="sec-title">👁️ ${t("secApp")}</h3><div class="field"><label class="field-label">${t("clarity")}</label>${scaleControl("clarity", t("clarityOpts"))}</div><div class="field"><label class="field-label">${t("wineType")}</label><div class="scale-row">${typeBtns}</div></div><div class="field"><label class="field-label">${t("intensity")}</label>${scaleControl("colorIntensity", t("intColorOpts"))}</div><div class="field" style="margin-bottom:0;"><label class="field-label">${t("colorTone")}</label><div class="swatches">${colorSwatches}</div></div></div>
+    <div class="card"><h3 class="sec-title">👃 ${t("secNose")}</h3><div class="field"><label class="field-label">${t("condition")}</label>${scaleControl("condition", t("condOpts"))}</div><div class="field"><label class="field-label">${t("aromaInt")}</label>${scaleControl("aromaIntensity", t("scale5Int"))}</div><div class="field"><span class="aroma-group-label">${t("aromaGroups").primary}</span>${renderAromaGroup("aromasPrimary", "aromasPrimary")}<span class="aroma-group-label">${t("aromaGroups").secondary}</span>${renderAromaGroup("aromasSecondary", "aromasSecondary")}<span class="aroma-group-label">${t("aromaGroups").tertiary}</span>${renderAromaGroup("aromasTertiary", "aromasTertiary")}</div><div class="field"><label class="field-label">${t("development")}</label>${scaleControl("development", t("devOpts"))}</div><div class="field" style="margin-bottom:0;"><label class="field-label">${t("noseNotes")}</label><textarea oninput="draft.noseNotes=this.value">${esc(draft.noseNotes)}</textarea></div></div>
+    <div class="card"><h3 class="sec-title">👄 ${t("secPalate")}</h3>${renderFlavorWheel()}<div class="field"><label class="field-label">${t("sweetness")}</label>${scaleControl("sweetness", t("sweetOpts"))}</div><div class="field"><label class="field-label">${t("acidity")}</label>${scaleControl("acidity", t("scale5LowHigh"))}</div>${draft.wineType !== "white" ? `<div class="field"><label class="field-label">${t("tannin")}</label>${scaleControl("tannin", t("scale5LowHigh"))}</div>` : ""}<div class="field"><label class="field-label">${t("alcohol")}</label>${scaleControl("alcohol", t("alcOpts"))}</div><div class="field"><label class="field-label">${t("body")}</label>${scaleControl("body", t("bodyOpts"))}</div><div class="field"><label class="field-label">${t("flavorInt")}</label>${scaleControl("flavorIntensity", t("scale5Int"))}</div><div class="field"><label class="field-label">${t("finish")}</label>${scaleControl("finish", t("finishOpts"))}</div><div class="field" style="margin-bottom:0;"><label class="field-label">${t("palateNotes")}</label><textarea oninput="draft.palateNotes=this.value">${esc(draft.palateNotes)}</textarea></div></div>
+    <div class="card"><h3 class="sec-title">🏆 ${t("secConc")}</h3><div class="field"><label class="field-label">${t("blicLabel")}</label><div class="blic-grid">${blicHtml}</div></div><div class="field"><label class="field-label">${t("qualityLabel")}</label>${scaleControl("quality", t("qualityOpts"))}</div><div class="field"><label class="field-label">${t("readinessLabel")}</label>${scaleControl("readiness", t("readinessOpts"))}</div>${!isBlind ? priceControlHtml(t("perceivedPriceLabel")) : ""}<div class="field"><label class="field-label">${t("personalRating")}</label><div class="stars">${starsHtml}</div></div><div class="btn-row"><button class="btn btn-outline" onclick="${backAction}">${t("back")}</button><button class="btn btn-primary" onclick="${nextAction}">${nextLabel}</button></div></div>
+  `;
+}
+
+function renderGuessStep() {
+  const inSession = Boolean(draft.sessionId);
+  return `<div class="blind-banner">🎭 <span>${t("blindLockMsg")}</span></div><div class="card"><h2>${t("guessTitle")}</h2><p class="muted">${t("guessSub")}</p><div class="field"><label class="field-label">${t("guessGrape")}</label><input type="text" value="${esc(draft.guessGrape)}" oninput="draft.guessGrape=this.value" /></div><div class="field"><label class="field-label">${t("guessRegion")}</label><input type="text" value="${esc(draft.guessRegion)}" oninput="draft.guessRegion=this.value" /></div><div class="field"><label class="field-label">${t("guessVintage")}</label><input type="number" value="${esc(draft.guessVintage)}" placeholder="2020" oninput="draft.guessVintage=this.value" /></div>${priceControlHtml(t("guessPrice"))}<div class="btn-row"><button class="btn btn-outline" onclick="draft.step=1; render(); window.scrollTo(0,0);">${t("back")}</button><button class="btn btn-primary" onclick="${inSession ? "saveTasting();" : "draft.step=3; render(); window.scrollTo(0,0);"}">${inSession ? t("saveSessionWine") : t("lockAndReveal")}</button></div></div>`;
+}
+
+function renderRevealAndPhotoStep(isBlind) {
+  return `<div class="card"><h2>${isBlind ? t("revealTitle") : t("realWineInfo")}</h2>${isBlind ? `<p class="muted">${t("revealSub")}</p>` : ""}<div class="photo-box field"><input id="photo-input" type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event, draft, 'photo')" /><button type="button" class="btn btn-secondary" onclick="document.getElementById('photo-input').click()">📷 ${draft.photo ? t("changePhoto") : t("takePhoto")}</button>${draft.photo ? `<div><img src="${draft.photo}" class="photo-preview" alt="Label"/></div>` : ""}</div>${!isBlind ? `<div class="field"><label class="field-label">${t("friendsLabel")}</label><input type="text" value="${esc(draft.friends)}" placeholder="${t("friendsPlaceholder")}" oninput="draft.friends=this.value" /></div>` : ""}<div class="field"><label class="field-label">${t("wineName")}</label><input type="text" value="${esc(draft.wineName)}" oninput="draft.wineName=this.value" /></div><div class="grid-2"><div class="field"><label class="field-label">${t("winery")}</label><input type="text" value="${esc(draft.winery)}" oninput="draft.winery=this.value" /></div><div class="field"><label class="field-label">${t("vintage")}</label><input type="number" value="${esc(draft.vintage)}" placeholder="2021" oninput="draft.vintage=this.value" /></div></div><div class="grid-2"><div class="field"><label class="field-label">${t("grape")}</label><input type="text" value="${esc(draft.grape)}" oninput="draft.grape=this.value" /></div><div class="field"><label class="field-label">${t("region")}</label><input type="text" value="${esc(draft.region)}" oninput="draft.region=this.value" /></div></div><div class="field"><label class="field-label">${t("actualPrice")}</label><input type="text" value="${esc(draft.actualPrice)}" placeholder="${t("actualPricePlaceholder")}" oninput="draft.actualPrice=this.value" /></div><div class="btn-row"><button class="btn btn-outline" onclick="${isBlind ? "draft.step=2; render(); window.scrollTo(0,0);" : "goHome();"}">${t("back")}</button><button class="btn btn-primary" onclick="${isBlind ? "saveTasting();" : "draft.step=2; render(); window.scrollTo(0,0);"}">${isBlind ? t("saveTasting") : t("next")}</button></div></div>`;
+}
+
+function saveTasting() {
+  if (draft.sessionId) {
+    const sess = sessions.find(s => s.id === draft.sessionId);
+    if (sess) {
+      if (!sess.submissions) sess.submissions = [];
+      const pName = draft.participantName || "Guest", idx = sess.submissions.findIndex(s => s.sessionWineId === draft.sessionWineId && s.participantName === pName);
+      if (idx >= 0) sess.submissions[idx] = draft; else sess.submissions.push(draft);
+      saveSessionsStore();
+    }
+    const sid = draft.sessionId; draft = null; openSession(sid); return;
+  }
+  tastings.unshift(draft);
+  try { localStorage.setItem("ha_vino_wset_tastings", JSON.stringify(tastings)); } catch (e) { alert("Storage full; try deleting old tastings."); }
+  selectedId = draft.id; draft = null; view = "detail"; render(); window.scrollTo(0, 0);
+}
+
+function renderHistory() {
+  const filtered = tastings.filter(item => historyFilter === "all" ? true : item.mode === historyFilter);
+  const filtersHtml = `<div class="chips" style="margin-bottom:14px;"><button class="chip ${historyFilter==="all"?"active":""}" onclick="historyFilter='all';render();">${t("all")}</button><button class="chip ${historyFilter==="blind"?"active":""}" onclick="historyFilter='blind';render();">${t("blindOnly")}</button><button class="chip ${historyFilter==="open"?"active":""}" onclick="historyFilter='open';render();">${t("openOnly")}</button></div>`;
+  if (!filtered.length) return `<div class="card"><h2>${t("historyTitle")}</h2>${filtersHtml}<p class="muted">${t("emptyHistory")}</p></div>`;
+  return `<h2 style="margin-bottom:10px;">${t("historyTitle")}</h2>${filtersHtml}` + filtered.map(item => `<div class="card tasting-item" onclick="openDetail('${item.id}')">${item.photo ? `<img src="${item.photo}" class="thumb" />` : `<div class="thumb">🍷</div>`}<div style="flex:1; min-width:0;"><div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;"><span class="badge ${item.mode==="blind"?"badge-blind":"badge-open"}">${item.mode==="blind"?t("blindOnly"):t("openOnly")}</span><span class="badge badge-q">${t("qualityOpts")[item.quality]}</span></div><div style="font-weight:700; margin-top:4px;">${esc(item.wineName || t("untitled"))}</div><div class="muted">${[item.winery, item.vintage].filter(Boolean).map(esc).join(" · ") || esc(item.grape)}</div><div style="color:#c98a1c; font-size:0.88rem;">${"★".repeat(item.rating)}${"☆".repeat(5 - item.rating)}</div></div></div>`).join("");
+}
+
+function formatPriceTier(item) { const tier = t("priceTiers")[item.guessPrice]; return [tier ? `${tier.title} (${tier.range})` : "", item.guessPriceExact].filter(Boolean).join(" · ") || "-"; }
+function getWheelFlavorLabels(item) { return (item.flavorWheel || []).map(k => { const [ci, si] = k.split("-").map(Number), cat = WHEEL_DATA[ci]; return cat ? `${cat.icon} ${cat.items[lang][si]}` : ""; }).filter(Boolean); }
+
+function renderDetail() {
+  const item = tastings.find(x => x.id === selectedId); if (!item) return renderHistory();
+  const colorList = WSET_COLORS[item.wineType || "red"], colorObj = colorList.find(c => c.id === item.color) || colorList[0];
+  const allAromas = [...(item.aromasPrimary || []).map(i => t("aromasPrimary")[i]), ...(item.aromasSecondary || []).map(i => t("aromasSecondary")[i]), ...(item.aromasTertiary || []).map(i => t("aromasTertiary")[i])].filter(Boolean);
+  const wheelFlavors = getWheelFlavorLabels(item);
+  const compareHtml = item.mode === "blind" ? `<div class="compare-box"><div class="compare-col"><h4>🎭 ${t("yourGuess")}</h4><div><strong>${t("grape")}:</strong> ${esc(item.guessGrape || "-")}</div><div><strong>${t("region")}:</strong> ${esc(item.guessRegion || "-")}</div><div><strong>${t("vintage")}:</strong> ${esc(item.guessVintage || "-")}</div><div><strong>${t("estPriceShort")}:</strong> ${esc(formatPriceTier(item))}</div></div><div class="compare-col"><h4>🍾 ${t("reality")}</h4><div><strong>${t("grape")}:</strong> ${esc(item.grape || "-")}</div><div><strong>${t("region")}:</strong> ${esc(item.region || "-")}</div><div><strong>${t("vintage")}:</strong> ${esc(item.vintage || "-")}</div><div><strong>${t("realPriceShort")}:</strong> ${esc(item.actualPrice || "-")}</div></div></div>` : `<div class="sat-summary" style="margin-bottom:10px;"><div><strong>${t("estPriceShort")}:</strong> ${esc(formatPriceTier(item))} ${item.actualPrice ? ` · <strong>${t("realPriceShort")}:</strong> ${esc(item.actualPrice)}` : ""}</div></div>`;
+  return `<div class="card"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;"><div><span class="badge ${item.mode==="blind"?"badge-blind":"badge-open"}">${item.mode==="blind"?t("blindOnly"):t("openOnly")}</span> <span class="badge badge-q">${t("qualityOpts")[item.quality]}</span></div><span class="muted">${new Date(item.date).toLocaleDateString()}</span></div><h2>${esc(item.wineName || t("untitled"))}</h2><p class="muted">${[item.winery, item.grape, item.region, item.vintage].filter(Boolean).map(esc).join(" · ")}</p>${item.friends ? `<p>🥂 <strong>${esc(item.friends)}</strong></p>` : ""}${item.photo ? `<div style="text-align:center; margin:12px 0;"><img src="${item.photo}" class="photo-preview" /></div>` : ""}<div style="font-size:1.25rem; color:#c98a1c; margin-bottom:8px;">${"★".repeat(item.rating)}${"☆".repeat(5 - item.rating)}</div>${compareHtml}<div class="sat-summary"><div><strong>${t("secApp")}:</strong> ${t("clarityOpts")[item.clarity]}, ${t("intColorOpts")[item.colorIntensity]}, <span class="dot" style="background:${colorObj.hex}; vertical-align:middle;"></span> ${t("colorNames")[colorObj.id]}</div><div><strong>${t("secNose")}:</strong> ${t("condOpts")[item.condition]}, ${t("scale5Int")[item.aromaIntensity]}, ${t("devOpts")[item.development]}</div><div><strong>${t("secPalate")}:</strong> ${t("sweetOpts")[item.sweetness]} · ${t("acidity")}: ${t("scale5LowHigh")[item.acidity]} · ${item.wineType !== "white" ? `${t("tannin")}: ${t("scale5LowHigh")[item.tannin]} · ` : ""}${t("alcohol")}: ${t("alcOpts")[item.alcohol]} · ${t("body")}: ${t("bodyOpts")[item.body]} · ${t("finish")}: ${t("finishOpts")[item.finish]}</div><div><strong>${t("readinessLabel")}:</strong> ${t("readinessOpts")[item.readiness]} ${item.blic && item.blic.length ? ` · <strong>BLIC:</strong> ${item.blic.join(", ")}` : ""}</div></div>${wheelFlavors.length ? `<div style="margin-bottom:10px;"><strong style="font-size:0.84rem;">🎡 ${t("selectedFlavors")}:</strong><div class="chips" style="margin-top:6px;">${wheelFlavors.map(f => `<span class="chip active">${f}</span>`).join("")}</div></div>` : ""}${allAromas.length ? `<div class="chips" style="margin-bottom:10px;">${allAromas.map(a => `<span class="chip">${a}</span>`).join("")}</div>` : ""}${item.noseNotes ? `<p><strong>${t("noseNotes")}:</strong> ${esc(item.noseNotes)}</p>` : ""}${item.palateNotes ? `<p><strong>${t("palateNotes")}:</strong> ${esc(item.palateNotes)}</p>` : ""}<div class="btn-row"><button class="btn btn-primary" onclick="shareTasting('${item.id}')">📤 ${t("shareBtn")}</button><button class="btn btn-outline" onclick="deleteTasting('${item.id}')">🗑️ ${t("deleteBtn")}</button></div></div>`;
+}
+
+function shareTasting(id) {
+  const item = tastings.find(x => x.id === id); if (!item) return;
+  const wheelLabels = getWheelFlavorLabels(item);
+  const text = [`🍷 HA_VINO · WSET (${item.mode === "blind" ? t("blindOnly") : t("openOnly")})`, `${item.wineName || t("untitled")} ${item.vintage ? `(${item.vintage})` : ""}`, `${t("qualityLabel")}: ${t("qualityOpts")[item.quality]} · ${"★".repeat(item.rating)}`, `${t("estPriceShort")}: ${formatPriceTier(item)}${item.actualPrice ? ` | ${t("realPriceShort")}: ${item.actualPrice}` : ""}`, wheelLabels.length ? `🎡 ${wheelLabels.join(", ")}` : "", item.palateNotes ? `"${item.palateNotes}"` : "", item.friends ? `🥂 ${item.friends}` : ""].filter(Boolean).join("\n");
+  if (navigator.share) navigator.share({ title: "HA_VINO WSET", text }).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => alert(t("copied")));
+}
+function deleteTasting(id) { if (!confirm(t("confirmDelete"))) return; tastings = tastings.filter(x => x.id !== id); localStorage.setItem("ha_vino_wset_tastings", JSON.stringify(tastings)); showHistory(); }
+
+checkUrlParams();
+setLang(lang);
+</script>
+</body>
+</html>
+```
