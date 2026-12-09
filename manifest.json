@@ -1,0 +1,20 @@
+```json
+{
+  "name": "HA_VINO — Wine With Friends",
+  "short_name": "HA_VINO",
+  "description": "WSET blind and open wine tasting app in ES, EN, HE, and RU.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fcf8f9",
+  "theme_color": "#6b0f26",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
+```
